@@ -1,0 +1,21 @@
+[package]
+name = "glyph-bench"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Self-contained benchmarks for Glyph"
+publish = false
+
+[dependencies]
+glyph-font = { workspace = true }
+glyph-geometry = { workspace = true }
+glyph-layout = { workspace = true }
+glyph-shape = { workspace = true }
+glyph-studio = { workspace = true }
+
+[[bin]]
+name = "glyph-bench"
+path = "src/main.rs"

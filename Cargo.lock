@@ -14,6 +14,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "glyph-bench"
+version = "0.1.0"
+dependencies = [
+ "glyph-font",
+ "glyph-geometry",
+ "glyph-layout",
+ "glyph-shape",
+ "glyph-studio",
+]
+
+[[package]]
 name = "glyph-font"
 version = "0.1.0"
 dependencies = [
