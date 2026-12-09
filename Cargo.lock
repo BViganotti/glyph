@@ -21,6 +21,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "glyph-fuzz"
+version = "0.1.0"
+dependencies = [
+ "glyph-font",
+ "glyph-studio",
+]
+
+[[package]]
 name = "glyph-geometry"
 version = "0.1.0"
 

@@ -1,0 +1,18 @@
+[package]
+name = "glyph-fuzz"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Deterministic fuzz driver for Glyph parsers"
+publish = false
+
+[dependencies]
+glyph-font = { workspace = true }
+glyph-studio = { workspace = true }
+
+[[bin]]
+name = "glyph-fuzz"
+path = "src/main.rs"

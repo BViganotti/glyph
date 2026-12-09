@@ -14,6 +14,7 @@ members = [
     "crates/glyph-shape",
     "crates/glyph-layout",
     "crates/glyph-studio",
+    "fuzz",
 ]
 resolver = "2"
 
