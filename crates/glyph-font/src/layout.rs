@@ -267,6 +267,12 @@ impl LookupKind {
                                 "GSUB ligature must have at least two components",
                             ));
                         }
+                        if ligature.components.len() > 256 {
+                            return Err(FontError::LimitExceeded {
+                                what: "ligature components",
+                                limit: 256,
+                            });
+                        }
                         if ligature.components[0] != coverage[index] {
                             return Err(FontError::Malformed(
                                 "GSUB ligature first component does not match coverage",
