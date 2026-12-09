@@ -34,6 +34,8 @@
     familyName: $("family-name"),
     revisionPill: $("revision-pill"),
     saveState: $("save-state"),
+    undo: $("undo"),
+    redo: $("redo"),
     exportFont: $("export-font"),
     glyphList: $("glyph-list"),
     glyphCount: $("glyph-count"),
@@ -131,6 +133,8 @@
     state.glyphsByGid = new Map(data.glyphs.map((glyph) => [glyph.gid, glyph]));
     els.familyName.textContent = `${data.family} · ${data.unitsPerEm} upm`;
     updateRevision(data.revision);
+    els.undo.disabled = !data.canUndo;
+    els.redo.disabled = !data.canRedo;
     els.metricUpm.value = data.unitsPerEm;
     els.metricAscender.value = data.metrics.ascender;
     els.metricDescender.value = data.metrics.descender;
@@ -1101,6 +1105,18 @@
       input.addEventListener("input", scheduleShape);
     }
     els.specimenAlign.addEventListener("change", scheduleShape);
+    const historyAction = async (path) => {
+      try {
+        await api(path, { method: "POST", body: "{}" });
+        await loadState();
+        if (state.currentGid !== null) await selectGlyph(state.currentGid, true);
+        scheduleShape();
+      } catch (error) {
+        toast(`History failed: ${error.message}`, true);
+      }
+    };
+    els.undo.addEventListener("click", () => historyAction("/api/undo"));
+    els.redo.addEventListener("click", () => historyAction("/api/redo"));
     els.exportFont.addEventListener("click", async () => {
       try {
         const response = await api("/api/export.ttf");
@@ -1122,6 +1138,12 @@
       if (event.key === "Escape") {
         cancelPen();
         setTool("select");
+      }
+      const modifier = event.metaKey || event.ctrlKey;
+      if (modifier && event.key.toLowerCase() === "z") {
+        event.preventDefault();
+        if (event.shiftKey) void historyAction("/api/redo");
+        else void historyAction("/api/undo");
       }
     });
     const observer = new ResizeObserver(() => {

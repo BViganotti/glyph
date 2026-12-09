@@ -41,6 +41,7 @@ button {
 button:hover { border-color: #3a4658; background: #222b38; }
 button:active { transform: translateY(1px); }
 button.active { border-color: var(--accent); color: var(--accent); }
+button:disabled { opacity: .38; cursor: default; transform: none; }
 input, textarea, select {
   background: #0e131a;
   border: 1px solid var(--line);
