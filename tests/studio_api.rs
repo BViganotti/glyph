@@ -96,6 +96,25 @@ fn rest_flow_updates_metrics_axes_and_glyphs() {
         Some(790.0)
     );
 
+    let undo = studio::request(&server, "POST", "/api/undo", Some("{}"));
+    assert_eq!(undo.status, 200, "{:?}", undo.body);
+    assert_eq!(
+        undo.json()
+            .get("metrics")
+            .and_then(|m| m.get("ascender"))
+            .and_then(Json::as_f64),
+        Some(800.0)
+    );
+    let redo = studio::request(&server, "POST", "/api/redo", Some("{}"));
+    assert_eq!(redo.status, 200, "{:?}", redo.body);
+    assert_eq!(
+        redo.json()
+            .get("metrics")
+            .and_then(|m| m.get("ascender"))
+            .and_then(Json::as_f64),
+        Some(790.0)
+    );
+
     let axis = studio::request(
         &server,
         "POST",
