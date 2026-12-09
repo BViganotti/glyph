@@ -503,6 +503,32 @@ mod tests {
         assert_eq!(cmap.lookup('b'), Some(6));
     }
 
+
+    #[test]
+    fn format_12_bmp_groups_are_supported() {
+        let mut sub = Writer::new();
+        sub.u16(12);
+        sub.u16(0);
+        sub.u32(28);
+        sub.u32(0);
+        sub.u32(1);
+        sub.u32(u32::from(b'a'));
+        sub.u32(u32::from(b'c'));
+        sub.u32(5);
+        let mut table = Writer::new();
+        table.u16(0);
+        table.u16(1);
+        table.u16(3);
+        table.u16(10);
+        table.u32(12);
+        table.bytes(sub.as_slice());
+        let cmap = Cmap::parse(table.as_slice()).expect("format 12");
+        assert_eq!(cmap.lookup('a'), Some(5));
+        assert_eq!(cmap.lookup('b'), Some(6));
+        assert_eq!(cmap.lookup('c'), Some(7));
+        assert_eq!(cmap.len(), 3);
+    }
+
     #[test]
     fn format_12_rejects_supplementary_mappings() {
         let mut sub = Writer::new();
