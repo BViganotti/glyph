@@ -11,7 +11,8 @@ Start with the [README](../README.md) or the [final report](../FINAL_REPORT.md).
 | [INVARIANTS.md](INVARIANTS.md) | contracts enforced by code and tests |
 | [FONT_FORMAT.md](FONT_FORMAT.md) | supported OpenType tables, variations, layout subset |
 | [SHAPING.md](SHAPING.md) | scripts, features, lookup types, clusters, limits |
-| [STUDIO.md](STUDIO.md) | server security, API routes, editor workflow, Playwright |
+| [STUDIO.md](STUDIO.md) | server security, editor workflow, Playwright |
+| [API.md](API.md) | request/response schemas and curl examples |
 | [SECURITY.md](SECURITY.md) | threat model and hardening details |
 | [TYPEFACE.md](TYPEFACE.md) | how the demo font is constructed and varied |
 | [TESTING.md](TESTING.md) | unit, acceptance, property, fuzz and browser test matrix |
