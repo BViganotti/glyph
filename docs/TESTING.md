@@ -16,8 +16,11 @@ cargo run --release -p glyph-bench
 ```
 
 `make test`, `make release-test`, `make fuzz`, `make bench` and
-`make example` wrap the common cases. The final report records the exact
-commands, test counts, coverage and benchmark environment.
+`make example` wrap the common cases. `scripts/verify.sh` runs the local
+Definition-of-Done sequence including browser tests and a fuzz smoke test. The
+final report records the exact commands, test counts, coverage and benchmark
+environment. The final measured run had **301 passing Rust tests** (unit,
+integration and doc-test binaries).
 
 ## Suites
 
@@ -41,6 +44,11 @@ than 100 unit tests in `glyph-font` alone.
 | `tests/studio_sse.rs` | SSE hello, post-mutation state event and token auth |
 | `tests/json_malformed.rs` | 1,000 malformed JSON documents never panic |
 | `tests/http_malformed.rs` | 1,000 malformed HTTP requests never panic |
+| `tests/export_invariants.rs` | optional-table omission, SFNT metrics/checksums, overflow behavior |
+| `tests/repository_policy.rs` | std-only manifests, no CI, no external assets, unsafe bans |
+| `tests/variations.rs` | variable endpoints/midpoints, additivity and parse/re-write |
+| geometry `tests/edge_cases.rs` | empty bounds, degenerate curves, point canonicalization |
+| layout `tests/edge_cases.rs` | CRLF, trailing space, justification, invalid options |
 
 ### Property tests
 
