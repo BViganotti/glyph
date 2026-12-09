@@ -32,13 +32,13 @@ Environment: rustc 1.100.1 (20ddd0171 2026-11-25), macOS arm64, release profile
 
 | Benchmark | Iterations | ns/op | ops/sec |
 |---|---:|---:|---:|
-| `font.write` | 120 | 736,743 | 1,357 |
-| `font.parse` | 120 | 636,749 | 1,570 |
-| `font.roundtrip` | 80 | 1,352,359 | 739 |
-| `shape.short` | 10,000 | 89,369 | 11,190 |
-| `shape.long` | 1,000 | 352,761 | 2,835 |
-| `layout.wrap` | 1,000 | 2,770,440 | 361 |
-| `geometry.outline` | 2,000 | 10,251 | 97,551 |
+| `font.write` | 120 | 841,787 | 1,188 |
+| `font.parse` | 120 | 761,922 | 1,312 |
+| `font.roundtrip` | 80 | 1,601,905 | 624 |
+| `shape.short` | 10,000 | 101,275 | 9,874 |
+| `shape.long` | 1,000 | 386,538 | 2,587 |
+| `layout.wrap` | 1,000 | 3,554,245 | 281 |
+| `geometry.outline` | 2,000 | 16,677 | 59,962 |
 
 ## Interpretation
 
@@ -51,8 +51,11 @@ Environment: rustc 1.100.1 (20ddd0171 2026-11-25), macOS arm64, release profile
   itself is roughly 0.09 ms for a short sentence and 0.35 ms for a long run on
   this machine.
 - Benchmarks are not run in CI (there is no CI) and numbers vary with machine
-  load, allocator behavior and thermal state. Re-run the command above to
-  reproduce; the harness prints its own environment line.
+  load, allocator behavior and thermal state. A second run on the same machine
+  produced 0.64–1.35 ms parse/roundtrip, 0.09–0.10 ms short shaping and
+  2.77–3.55 ms layout; the table above is the checked final run, not a best-of.
+  Re-run the command above to reproduce; the harness prints its own environment
+  line.
 
 ## Gaps
 
