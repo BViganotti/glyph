@@ -119,6 +119,40 @@ try {
   const afterEdit = await pixelSignature();
   await page.screenshot({ path: path.join(artifactDir, "studio-editor.png"), fullPage: false });
 
+  // Undo restores the pre-edit outline; redo reinstates the edit.
+  await page.locator("#undo").click();
+  await page.waitForFunction(
+    (previous) => {
+      const canvas = document.getElementById("specimen-canvas");
+      const ctx = canvas.getContext("2d");
+      const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      let hash = 2166136261;
+      for (let index = 0; index < data.length; index += 13) {
+        hash ^= data[index];
+        hash = Math.imul(hash, 16777619);
+      }
+      return (hash >>> 0) === previous;
+    },
+    beforeEdit.hash,
+    { timeout: 10000 },
+  );
+  await page.locator("#redo").click();
+  await page.waitForFunction(
+    (previous) => {
+      const canvas = document.getElementById("specimen-canvas");
+      const ctx = canvas.getContext("2d");
+      const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      let hash = 2166136261;
+      for (let index = 0; index < data.length; index += 13) {
+        hash ^= data[index];
+        hash = Math.imul(hash, 16777619);
+      }
+      return (hash >>> 0) === previous;
+    },
+    afterEdit.hash,
+    { timeout: 10000 },
+  );
+
   // Variable-axis slider updates the shaped specimen.
   const slider = page.locator("#axis-list input[type=range]").first();
   const beforeAxis = await pixelSignature();
