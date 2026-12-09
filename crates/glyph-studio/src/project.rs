@@ -985,6 +985,53 @@ mod tests {
         assert!(project.undo().is_err());
     }
 
+
+    #[test]
+    fn failed_axis_edit_rolls_back_every_field() {
+        let mut project = Project::new().expect("project");
+        let before = project.font.fvar.clone();
+        let revision = project.revision;
+        let invalid = Json::object([
+            ("tag".into(), Json::string("wght")),
+            ("max".into(), Json::number(50)),
+        ]);
+        assert!(project.update_axis(&invalid).is_err());
+        assert_eq!(project.font.fvar, before);
+        assert_eq!(project.revision, revision);
+        let state = project.state_json();
+        assert_eq!(state.get("revision").and_then(Json::as_i64), Some(revision as i64));
+    }
+
+    #[test]
+    fn duplicate_glyph_names_and_out_of_range_glyphs_are_rejected() {
+        let mut project = Project::new().expect("project");
+        let gid = project.font.cmap.lookup('A').expect("A");
+        let mut glyph = project.glyph_json(gid).expect("glyph");
+        let mut object = glyph.as_object().expect("object").clone();
+        // Add a contour with invalid coordinates to force a rollback.
+        object.insert(
+            "contours".into(),
+            Json::Array(vec![Json::object([
+                ("start".into(), Json::Array(vec![Json::number(1e20), Json::number(0.0)])),
+                ("closed".into(), Json::Bool(true)),
+                (
+                    "segments".into(),
+                    Json::Array(vec![Json::object([
+                        ("type".into(), Json::string("line")),
+                        ("to".into(), Json::Array(vec![Json::number(2.0), Json::number(0.0)])),
+                    ])]),
+                ),
+            ])]),
+        );
+        glyph = Json::Object(object);
+        assert!(project.edit_glyph(&glyph).is_err());
+        assert!(project.glyph_json(9999).is_err());
+
+        let mut names_font = project.font.clone();
+        names_font.glyphs[2].name = names_font.glyphs[1].name.clone();
+        assert!(names_font.validate().is_err());
+    }
+
     #[test]
     fn invalid_geometry_is_rejected() {
         let mut project = Project::new().expect("project");
