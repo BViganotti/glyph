@@ -13,8 +13,12 @@ asset is used.
 - `shaping-sample.txt` — glyph IDs, clusters and advances produced by Glyph's
   own shaping engine, useful when comparing implementations.
 
+`minimal_font.rs` is a smaller from-scratch example: it constructs a two-glyph
+font and writes `minimal.ttf`.
+
 Regenerate everything with:
 
 ```sh
 cargo run --release --example export_demo
+cargo run --release --example minimal_font
 ```
