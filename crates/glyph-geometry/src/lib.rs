@@ -5,3 +5,9 @@
 //! limits and return errors rather than panicking.
 
 #![forbid(unsafe_code)]
+
+pub mod point;
+pub mod rng;
+
+pub use point::{Bounds, Point, Transform, EPSILON};
+pub use rng::GlyphRng;
