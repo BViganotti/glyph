@@ -262,6 +262,27 @@ mod tests {
         assert_eq!(parsed.family(), "Glyph Sans");
     }
 
+
+    #[test]
+    fn format_1_language_tag_section_is_skipped_safely() {
+        let mut writer = Writer::new();
+        writer.u16(1); // format 1
+        writer.u16(1); // one record
+        writer.u16(20); // string storage
+        writer.u16(3);
+        writer.u16(1);
+        writer.u16(0x409);
+        writer.u16(NAME_FAMILY);
+        writer.u16(18);
+        writer.u16(0);
+        writer.u16(0); // langTagCount
+        for unit in "FormatOne".encode_utf16() {
+            writer.u16(unit);
+        }
+        let parsed = NameTable::parse(writer.as_slice()).expect("format 1");
+        assert_eq!(parsed.family(), "FormatOne");
+    }
+
     #[test]
     fn mac_latin1_fallback_is_decoded() {
         let mut writer = Writer::new();
