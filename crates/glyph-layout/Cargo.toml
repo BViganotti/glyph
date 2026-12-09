@@ -1,0 +1,14 @@
+[package]
+name = "glyph-layout"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Line breaking and text layout for Glyph"
+
+[dependencies]
+glyph-geometry = { workspace = true }
+glyph-font = { workspace = true }
+glyph-shape = { workspace = true }

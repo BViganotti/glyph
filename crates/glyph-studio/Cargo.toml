@@ -1,0 +1,15 @@
+[package]
+name = "glyph-studio"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Local browser Studio for Glyph"
+
+[dependencies]
+glyph-geometry = { workspace = true }
+glyph-font = { workspace = true }
+glyph-shape = { workspace = true }
+glyph-layout = { workspace = true }

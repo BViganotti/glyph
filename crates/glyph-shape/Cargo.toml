@@ -1,0 +1,13 @@
+[package]
+name = "glyph-shape"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "GSUB/GPOS shaping engine for Glyph"
+
+[dependencies]
+glyph-geometry = { workspace = true }
+glyph-font = { workspace = true }

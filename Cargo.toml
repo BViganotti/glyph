@@ -1,0 +1,49 @@
+[package]
+name = "glyph"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.75"
+license = "MIT"
+description = "Local browser font editor and text-shaping workbench"
+repository = "https://github.com/BViganotti/glyph"
+
+[workspace]
+members = [
+    "crates/glyph-geometry",
+    "crates/glyph-font",
+    "crates/glyph-shape",
+    "crates/glyph-layout",
+    "crates/glyph-studio",
+]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.75"
+license = "MIT"
+authors = ["Bruno Viganotti"]
+repository = "https://github.com/BViganotti/glyph"
+
+[workspace.dependencies]
+glyph-geometry = { path = "crates/glyph-geometry" }
+glyph-font = { path = "crates/glyph-font" }
+glyph-shape = { path = "crates/glyph-shape" }
+glyph-layout = { path = "crates/glyph-layout" }
+glyph-studio = { path = "crates/glyph-studio" }
+
+[dependencies]
+glyph-geometry = { workspace = true }
+glyph-font = { workspace = true }
+glyph-shape = { workspace = true }
+glyph-layout = { workspace = true }
+glyph-studio = { workspace = true }
+
+[[bin]]
+name = "glyph"
+path = "src/main.rs"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
