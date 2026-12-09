@@ -8,10 +8,12 @@
 pub mod binary;
 pub mod cmap;
 pub mod error;
+pub mod font;
 pub mod glyf;
 pub mod gdef;
 pub mod gpos;
 pub mod gsub;
+pub mod kern;
 pub mod layout;
 pub mod metrics;
 pub mod name;
@@ -21,9 +23,11 @@ pub mod var;
 
 pub use cmap::Cmap;
 pub use error::{FontError, MAX_FONT_BYTES};
+pub use font::{parse_font, write_font, Font, Glyph, OUTLINE_TOLERANCE};
 pub use gdef::{parse_gdef, write_gdef, Gdef};
 pub use gpos::{parse_gpos, write_gpos};
 pub use gsub::{parse_gsub, write_gsub};
+pub use kern::Kerning;
 pub use layout::{ClassDef, FeatureRecord, LangSys, Layout, Lookup, LookupKind, ScriptRecord, ValueRecord};
 pub use glyf::{parse_glyf, parse_loca, write_glyf, write_loca, GlyphPoints};
 pub use name::NameTable;
