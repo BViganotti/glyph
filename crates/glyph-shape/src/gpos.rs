@@ -392,6 +392,41 @@ mod tests {
         assert_eq!(glyphs[0].x_advance, 430);
     }
 
+
+    #[test]
+    fn class_pairs_require_coverage() {
+        let mut class1 = ClassDef::default();
+        class1.insert(2, 1);
+        let mut class2 = ClassDef::default();
+        class2.insert(5, 1);
+        let font = shape_font(layout(
+            LookupKind::PairClasses {
+                coverage: vec![1],
+                class1,
+                class2,
+                values: vec![
+                    vec![PairAdjustment::default(), PairAdjustment::default()],
+                    vec![
+                        PairAdjustment::default(),
+                        PairAdjustment {
+                            first: ValueRecord::x_advance(-70),
+                            second: ValueRecord::default(),
+                        },
+                    ],
+                ],
+            },
+            *b"kern",
+        ));
+        let glyphs = apply_gpos(
+            &font,
+            &buffer(&[2, 5]),
+            &[LookupRun { lookup: 0, alternate: 0 }],
+            &[],
+        )
+        .expect("gpos");
+        assert_eq!(glyphs[0].x_advance, 500, "coverage excludes glyph 2");
+    }
+
     #[test]
     fn mark_to_base_positions_mark() {
         let font = shape_font(layout(
