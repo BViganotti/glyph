@@ -180,3 +180,69 @@ fn rest_rejects_unauthenticated_and_cross_origin_requests() {
     );
     assert_eq!(cross_origin.status, 403);
 }
+
+#[test]
+fn rest_edge_cases_have_explicit_statuses() {
+    let server = studio::start();
+    assert_eq!(
+        studio::request(&server, "GET", "/api/glyph?gid=9999", None).status,
+        404
+    );
+    assert_eq!(
+        studio::request(&server, "GET", "/api/glyph?gid=notanumber", None).status,
+        400
+    );
+    assert_eq!(
+        studio::request(&server, "POST", "/api/glyph", Some("{not json")).status,
+        400
+    );
+    assert_eq!(
+        studio::request(&server, "POST", "/api/glyph/new", Some(r#"{"char":""}"#)).status,
+        400
+    );
+    assert_eq!(
+        studio::request(&server, "POST", "/api/glyph/new", Some(r#"{"char":"ab"}"#)).status,
+        400
+    );
+    assert_eq!(
+        studio::request(&server, "POST", "/api/axis", Some(r#"{"tag":"zzzz"}"#)).status,
+        404
+    );
+    assert_eq!(
+        studio::request(&server, "GET", "/api/nope", None).status,
+        404
+    );
+    let method = studio::raw(
+        &server,
+        &format!(
+            "DELETE /api/state HTTP/1.1\r\nHost: 127.0.0.1:{}\r\nX-Glyph-Token: {}\r\n\r\n",
+            server.port, server.token
+        ),
+    );
+    assert_eq!(method.status, 405);
+    let no_type = studio::raw(
+        &server,
+        &format!(
+            "POST /api/metrics HTTP/1.1\r\nHost: 127.0.0.1:{}\r\nX-Glyph-Token: {}\r\nContent-Length: 2\r\n\r\n{{}}",
+            server.port, server.token
+        ),
+    );
+    assert_eq!(no_type.status, 415);
+    let query_token = studio::raw(
+        &server,
+        &format!(
+            "GET /api/health?token={} HTTP/1.1\r\nHost: 127.0.0.1:{}\r\n\r\n",
+            server.token, server.port
+        ),
+    );
+    assert_eq!(query_token.status, 200);
+    assert!(String::from_utf8_lossy(&query_token.body).contains("\"ok\":true"));
+    let get_with_body = studio::raw(
+        &server,
+        &format!(
+            "GET /api/state HTTP/1.1\r\nHost: 127.0.0.1:{}\r\nX-Glyph-Token: {}\r\nContent-Length: 2\r\n\r\n{{}}",
+            server.port, server.token
+        ),
+    );
+    assert_eq!(get_with_body.status, 400);
+}
