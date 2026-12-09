@@ -11,12 +11,14 @@ pub mod error;
 pub mod glyf;
 pub mod metrics;
 pub mod name;
+pub mod post;
 pub mod sfnt;
 
 pub use cmap::Cmap;
 pub use error::{FontError, MAX_FONT_BYTES};
 pub use glyf::{parse_glyf, parse_loca, write_glyf, write_loca, GlyphPoints};
 pub use name::NameTable;
+pub use post::PostTable;
 pub use metrics::{
     FontMetrics, HeadTable, HheaTable, Hmtx, MaxpTable, Os2Metrics, DEFAULT_CREATED,
     DEFAULT_REVISION,
