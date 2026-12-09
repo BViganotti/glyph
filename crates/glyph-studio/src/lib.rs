@@ -3,6 +3,10 @@
 #![forbid(unsafe_code)]
 
 pub mod demo;
+pub mod http;
 pub mod json;
+pub mod token;
 
+pub use http::{read_request, Request, Response};
 pub use json::{Json, JsonError};
+pub use token::{constant_time_eq, random_token};
