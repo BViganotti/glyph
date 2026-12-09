@@ -1,0 +1,26 @@
+:root {
+  color-scheme: dark;
+  --bg: #0e1014;
+  --panel: #161a21;
+  --line: #262c36;
+  --ink: #e7ecf3;
+  --muted: #8b95a5;
+  --accent: #f0b429;
+  --accent-2: #62d2a2;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 13px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+#app { height: 100%; }
+.loading { display: grid; place-items: center; height: 100%; color: var(--muted); }
+button, input, textarea, select { font: inherit; color: inherit; }
+button {
+  background: #202631; border: 1px solid var(--line); border-radius: 5px;
+  padding: 5px 10px; cursor: pointer;
+}
+button:hover { border-color: #3b4555; }
+button.active { border-color: var(--accent); color: var(--accent); }
