@@ -1214,7 +1214,8 @@ pub fn parse_lookup_records(bytes: &[u8]) -> Result<Vec<RawLookup>, FontError> {
             .filter(|candidate| **candidate > offset)
             .min()
             .copied()
-            .unwrap_or(bytes.len());
+            .unwrap_or(bytes.len())
+            .min(bytes.len());
         if boundary <= offset {
             return Err(FontError::Malformed("overlapping lookup offsets"));
         }

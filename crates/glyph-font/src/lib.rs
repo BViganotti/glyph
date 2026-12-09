@@ -9,6 +9,7 @@ pub mod binary;
 pub mod cmap;
 pub mod error;
 pub mod glyf;
+pub mod gpos;
 pub mod gsub;
 pub mod layout;
 pub mod metrics;
@@ -19,6 +20,7 @@ pub mod var;
 
 pub use cmap::Cmap;
 pub use error::{FontError, MAX_FONT_BYTES};
+pub use gpos::{parse_gpos, write_gpos};
 pub use gsub::{parse_gsub, write_gsub};
 pub use layout::{ClassDef, FeatureRecord, LangSys, Layout, Lookup, LookupKind, ScriptRecord, ValueRecord};
 pub use glyf::{parse_glyf, parse_loca, write_glyf, write_loca, GlyphPoints};
