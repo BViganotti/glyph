@@ -679,8 +679,8 @@ pub fn parse_font(bytes: &[u8]) -> Result<Font, FontError> {
         underline_position: post.underline_position,
         underline_thickness: post.underline_thickness,
         revision: head.font_revision,
-        weight_class: 400,
-        width_class: 5,
+        weight_class: os2_metrics.weight_class.unwrap_or(400),
+        width_class: os2_metrics.width_class.unwrap_or(5),
         italic_angle: post.italic_angle,
     };
 

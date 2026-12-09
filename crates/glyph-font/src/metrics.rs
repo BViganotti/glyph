@@ -392,22 +392,31 @@ impl Hmtx {
 pub struct Os2Metrics {
     pub x_height: Option<i16>,
     pub cap_height: Option<i16>,
+    pub weight_class: Option<u16>,
+    pub width_class: Option<u16>,
 }
 
 pub fn parse_os2(bytes: &[u8]) -> Result<Os2Metrics, FontError> {
     let mut reader = Reader::new(bytes);
     let version = reader.u16()?;
-    if version >= 2 && bytes.len() >= 90 {
-        reader.seek(86)?;
-        let x_height = reader.i16()?;
-        let cap_height = reader.i16()?;
-        Ok(Os2Metrics {
-            x_height: Some(x_height),
-            cap_height: Some(cap_height),
-        })
-    } else {
-        Ok(Os2Metrics::default())
+    if bytes.len() < 8 {
+        return Ok(Os2Metrics::default());
     }
+    reader.seek(4)?;
+    let weight_class = reader.u16()?;
+    let width_class = reader.u16()?;
+    let (x_height, cap_height) = if version >= 2 && bytes.len() >= 90 {
+        reader.seek(86)?;
+        (Some(reader.i16()?), Some(reader.i16()?))
+    } else {
+        (None, None)
+    };
+    Ok(Os2Metrics {
+        x_height,
+        cap_height,
+        weight_class: Some(weight_class),
+        width_class: Some(width_class),
+    })
 }
 
 /// Minimal but valid OS/2 version 4 table. Browsers and desktop systems use it
@@ -571,6 +580,8 @@ mod tests {
         let parsed = parse_os2(&bytes).expect("os2");
         assert_eq!(parsed.x_height, Some(512));
         assert_eq!(parsed.cap_height, Some(710));
+        assert_eq!(parsed.weight_class, Some(400));
+        assert_eq!(parsed.width_class, Some(5));
     }
 
     #[test]
