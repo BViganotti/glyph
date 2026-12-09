@@ -22,7 +22,9 @@ pub mod sfnt;
 pub mod var;
 
 pub use cmap::Cmap;
-pub use error::{FontError, MAX_FONT_BYTES};
+pub use error::{
+    FontError, MAX_FONT_BYTES, MAX_GLYPHS, MAX_NAME_LENGTH,
+};
 pub use font::{parse_font, write_font, Font, Glyph, OUTLINE_TOLERANCE};
 pub use gdef::{parse_gdef, write_gdef, Gdef};
 pub use gpos::{parse_gpos, write_gpos};
