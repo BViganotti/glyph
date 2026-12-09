@@ -500,6 +500,7 @@ impl Project {
         if input.get("rtl").and_then(Json::as_bool).unwrap_or(false) {
             shape.direction = Direction::RightToLeft;
         }
+        let variations = shape.variations.clone();
         let options = LayoutOptions {
             max_width: width,
             font_size: size,
@@ -510,6 +511,34 @@ impl Project {
         };
         let layout = layout_text(&self.font, text, &options)
             .map_err(|error| ApiFailure::bad_request(format!("layout failed: {error}")))?;
+        let mut unique_gids = BTreeSet::new();
+        for line in &layout.lines {
+            for glyph in &line.glyphs {
+                unique_gids.insert(glyph.glyph_id);
+            }
+        }
+        if unique_gids.len() > 512 {
+            return Err(ApiFailure::bad_request(
+                "text uses too many distinct glyphs for the inspector",
+            ));
+        }
+        let mut outlines = std::collections::BTreeMap::new();
+        for gid in unique_gids {
+            let contours = self
+                .font
+                .instance_outline(gid, &variations)
+                .map_err(|error| ApiFailure::unprocessable(format!("outline failed: {error}")))?;
+            let advance = self.font.instance_advance(gid, &variations);
+            let contour_json: Vec<Json> = contours.iter().map(contour_json).collect();
+            outlines.insert(
+                gid.to_string(),
+                Json::object([
+                    ("gid".into(), Json::number(f64::from(gid))),
+                    ("advance".into(), Json::number(f64::from(advance))),
+                    ("contours".into(), Json::Array(contour_json)),
+                ]),
+            );
+        }
         let lines: Vec<Json> = layout
             .lines
             .iter()
@@ -556,6 +585,7 @@ impl Project {
             ("height".into(), number3(layout.height)),
             ("lineHeight".into(), number3(layout.line_height_px)),
             ("lines".into(), Json::Array(lines)),
+            ("outlines".into(), Json::Object(outlines)),
         ]))
     }
 
@@ -829,6 +859,11 @@ mod tests {
         let result = project.shape_json(&request).expect("shape");
         assert!(result.get("lines").and_then(Json::as_array).is_some());
         assert!(result.get("glyphCount").and_then(Json::as_i64).unwrap_or(0) > 0);
+        assert!(!result
+            .get("outlines")
+            .and_then(Json::as_object)
+            .expect("outlines")
+            .is_empty());
     }
 
     #[test]
