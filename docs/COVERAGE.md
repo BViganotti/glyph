@@ -29,36 +29,36 @@ rustup component, matching the active toolchain.
 
 ## Result
 
-Test run: 249 Rust tests across the root package and all workspace crates, all
-passing. Measured 2026-12-09 with rustc 1.100.1.
+Test run: 301 Rust tests across the root package and all workspace crates, all
+passing. Measured 2026-12-09 with rustc 1.100.1 after the final implementation.
 
 | Scope | Lines | Missed | Line coverage |
 |---|---:|---:|---:|
-| Library sources (`crates/*/src`) | 12,804 | 1,950 | **84.77%** |
-| Whole instrumented workspace (including tests/bench/fuzz) | 14,537 | 2,347 | 83.85% |
-| Functions (whole run) | 1,144 | 205 executed | 82.08% |
-| Regions (whole run) | 18,062 | 2,980 | 83.50% |
+| Library sources (`crates/*/src`) | 13,714 | 1,884 | **86.26%** |
+| Whole instrumented workspace (including tests/bench/fuzz) | 16,269 | 2,333 | 85.66% |
+| Functions (whole run) | 1,223 | 192 missed | 84.30% |
+| Regions (whole run) | 19,693 | 2,868 | 85.44% |
 
 Selected modules:
 
 | File | Line coverage |
 |---|---:|
 | `glyph-shape/src/shape.rs` | 98.26% |
-| `glyph-shape/src/lookup.rs` | 99.15% |
-| `glyph-shape/src/gpos.rs` | 95.59% |
-| `glyph-shape/src/gsub.rs` | 93.96% |
-| `glyph-layout/src/layout.rs` | 92.74% |
-| `glyph-font/src/font.rs` | 90.21% |
-| `glyph-font/src/gdef.rs` | 90.62% |
-| `glyph-font/src/gpos.rs` | 90.33% |
-| `glyph-font/src/gsub.rs` | 90.35% |
-| `glyph-font/src/metrics.rs` | 92.31% |
-| `glyph-studio/src/project.rs` | 79.89% |
-| `glyph-studio/src/server.rs` | 79.14% |
-| `glyph-studio/src/json.rs` | 81.31% |
-| `glyph-font/src/var.rs` | 79.20% |
-| `glyph-font/src/layout.rs` | 76.09% |
-| `glyph-geometry/src/contour.rs` | 76.30% |
+| `glyph-shape/src/lookup.rs` | 99.11% |
+| `glyph-shape/src/gpos.rs` | 96.57% |
+| `glyph-shape/src/gsub.rs` | 95.80% |
+| `glyph-layout/src/layout.rs` | 93.25% |
+| `glyph-font/src/metrics.rs` | 91.85% |
+| `glyph-font/src/font.rs` | 91.38% |
+| `glyph-font/src/gsub.rs` | 90.84% |
+| `glyph-font/src/gdef.rs` | 90.77% |
+| `glyph-font/src/gpos.rs` | 89.30% |
+| `glyph-studio/src/json.rs` | 87.67% |
+| `glyph-studio/src/project.rs` | 81.18% |
+| `glyph-studio/src/server.rs` | 81.86% |
+| `glyph-font/src/var.rs` | 78.55% |
+| `glyph-geometry/src/contour.rs` | 77.91% |
+| `glyph-font/src/layout.rs` | 76.95% |
 
 The browser UI (HTML/CSS/JavaScript) is not included in Rust line coverage. It
 is exercised end-to-end by the Playwright scenario in `tests/studio.spec.mjs`
