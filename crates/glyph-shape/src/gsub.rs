@@ -312,6 +312,42 @@ mod tests {
         );
     }
 
+
+    #[test]
+    fn mark_filtering_sets_and_attachment_types_skip_selected_marks() {
+        let mut font = font_with_gsub(layout(
+            LookupKind::Ligature {
+                coverage: vec![1],
+                sets: vec![vec![Ligature {
+                    components: vec![1, 2],
+                    glyph: 10,
+                }]],
+            },
+            *b"liga",
+            glyph_font::LOOKUP_FLAG_USE_MARK_FILTERING_SET,
+        ));
+        font.gdef.glyph_classes.insert(9, GDEF_CLASS_MARK);
+        font.gdef.mark_glyph_sets = vec![vec![8]];
+        font.gsub.lookups[0].mark_filtering_set = Some(0);
+        let mut buf = buffer(&[1, 9, 2]);
+        apply_gsub(&font, &mut buf, &[LookupRun { lookup: 0, alternate: 0 }]).expect("gsub");
+        assert_eq!(buf.glyphs[0].glyph_id, 10, "mark 9 is outside the set and must be skipped");
+        let mut buf = buffer(&[1, 8, 2]);
+        apply_gsub(&font, &mut buf, &[LookupRun { lookup: 0, alternate: 0 }]).expect("gsub");
+        assert_eq!(buf.glyphs.len(), 3, "mark 8 is in the set and blocks the ligature");
+
+        font.gsub.lookups[0].flags = 1 << 8;
+        font.gsub.lookups[0].mark_filtering_set = None;
+        font.gdef.mark_attach_classes.insert(8, 1);
+        font.gdef.mark_attach_classes.insert(9, 2);
+        let mut buf = buffer(&[1, 9, 2]);
+        apply_gsub(&font, &mut buf, &[LookupRun { lookup: 0, alternate: 0 }]).expect("gsub");
+        assert_eq!(buf.glyphs[0].glyph_id, 10, "mark 9 has the wrong attachment class");
+        let mut buf = buffer(&[1, 8, 2]);
+        apply_gsub(&font, &mut buf, &[LookupRun { lookup: 0, alternate: 0 }]).expect("gsub");
+        assert_eq!(buf.glyphs.len(), 3, "mark 8 matches the attachment class");
+    }
+
     #[test]
     fn gsub_ignores_features_not_in_plan() {
         let font = font_with_gsub(layout(
