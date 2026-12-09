@@ -2,7 +2,7 @@
 name = "glyph"
 version = "0.1.0"
 edition = "2021"
-rust-version = "1.75"
+rust-version = "1.82"
 license = "MIT"
 description = "Local browser font editor and text-shaping workbench"
 repository = "https://github.com/BViganotti/glyph"
@@ -22,7 +22,7 @@ resolver = "2"
 [workspace.package]
 version = "0.1.0"
 edition = "2021"
-rust-version = "1.75"
+rust-version = "1.82"
 license = "MIT"
 authors = ["Bruno Viganotti"]
 repository = "https://github.com/BViganotti/glyph"

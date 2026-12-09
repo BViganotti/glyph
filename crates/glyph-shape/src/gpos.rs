@@ -118,7 +118,6 @@ fn apply_lookup(
             class2,
             values,
         } => {
-            let _ = coverage;
             for index in 0..glyphs.len() {
                 if glyph_ignored(
                     &font.gdef,
@@ -126,6 +125,9 @@ fn apply_lookup(
                     lookup.mark_filtering_set,
                     glyphs[index].glyph_id,
                 ) {
+                    continue;
+                }
+                if coverage_index(coverage, glyphs[index].glyph_id).is_none() {
                     continue;
                 }
                 let Some(next) = next_positioned(
