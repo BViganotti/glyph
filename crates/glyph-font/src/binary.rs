@@ -299,6 +299,10 @@ impl Writer {
         self.data.extend_from_slice(&value.to_be_bytes());
     }
 
+    pub fn u64(&mut self, value: u64) {
+        self.data.extend_from_slice(&value.to_be_bytes());
+    }
+
     pub fn tag(&mut self, value: [u8; 4]) {
         self.data.extend_from_slice(&value);
     }

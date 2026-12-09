@@ -7,7 +7,12 @@
 
 pub mod binary;
 pub mod error;
+pub mod metrics;
 pub mod sfnt;
 
 pub use error::{FontError, MAX_FONT_BYTES};
+pub use metrics::{
+    FontMetrics, HeadTable, HheaTable, Hmtx, MaxpTable, Os2Metrics, DEFAULT_CREATED,
+    DEFAULT_REVISION,
+};
 pub use sfnt::{checksum, tag, tag_string, SfntFile, Tag, FLAVOR_OTTO, FLAVOR_TRUETYPE};
