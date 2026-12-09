@@ -3,6 +3,8 @@
 #![allow(dead_code)]
 #![allow(non_upper_case_globals)]
 
+pub mod studio;
+
 use glyph_font::{
     Anchor, Axis, BaseRecord, ClassDef, Delta, FeatureRecord, Font, Fvar, Gdef, Glyph, Gvar,
     Kerning, LangSys, Layout, Ligature, Lookup, LookupKind, MarkBase, MarkRecord, PairAdjustment,
