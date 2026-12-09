@@ -647,6 +647,37 @@ mod tests {
         }
     }
 
+
+    #[test]
+    fn all_value_record_fields_round_trip() {
+        let mut layout = sample_gpos();
+        if let LookupKind::SinglePos { values, .. } = &mut layout.lookups[0].kind {
+            values[0] = ValueRecord {
+                x_placement: 12,
+                y_placement: -7,
+                x_advance: -33,
+                y_advance: 4,
+            };
+            values[1] = ValueRecord {
+                x_placement: -3,
+                y_placement: 8,
+                x_advance: 2,
+                y_advance: -6,
+            };
+        }
+        if let LookupKind::Pair { pairs, .. } = &mut layout.lookups[1].kind {
+            pairs[0].value.second = ValueRecord {
+                x_placement: 5,
+                y_placement: -2,
+                x_advance: 0,
+                y_advance: 9,
+            };
+        }
+        let bytes = write_gpos(&layout, 60).expect("write");
+        let parsed = parse_gpos(&bytes).expect("parse");
+        assert_eq!(parsed, layout);
+    }
+
     #[test]
     fn gpos_round_trip() {
         let layout = sample_gpos();
