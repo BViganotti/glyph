@@ -67,13 +67,72 @@ impl std::error::Error for ApiFailure {}
 pub struct Project {
     pub font: Font,
     pub revision: u64,
+    undo: Vec<Font>,
+    redo: Vec<Font>,
 }
+
+pub const MAX_HISTORY: usize = 40;
 
 impl Project {
     pub fn new() -> Result<Self, ApiFailure> {
         let font = demo_font()
             .map_err(|error| ApiFailure::unprocessable(format!("demo font: {error}")))?;
-        Ok(Self { font, revision: 1 })
+        Ok(Self {
+            font,
+            revision: 1,
+            undo: Vec::new(),
+            redo: Vec::new(),
+        })
+    }
+
+    fn transaction<T>(
+        &mut self,
+        action: impl FnOnce(&mut Self) -> Result<T, ApiFailure>,
+    ) -> Result<T, ApiFailure> {
+        let snapshot = self.font.clone();
+        match action(self) {
+            Ok(value) => {
+                self.undo.push(snapshot);
+                if self.undo.len() > MAX_HISTORY {
+                    self.undo.remove(0);
+                }
+                self.redo.clear();
+                self.revision = self.revision.saturating_add(1);
+                Ok(value)
+            }
+            Err(error) => {
+                self.font = snapshot;
+                Err(error)
+            }
+        }
+    }
+
+    pub fn undo(&mut self) -> Result<Json, ApiFailure> {
+        let previous = self
+            .undo
+            .pop()
+            .ok_or_else(|| ApiFailure::bad_request("nothing to undo"))?;
+        let current = std::mem::replace(&mut self.font, previous);
+        self.redo.push(current);
+        if self.redo.len() > MAX_HISTORY {
+            self.redo.remove(0);
+        }
+        self.revision = self.revision.saturating_add(1);
+        Ok(self.state_json())
+    }
+
+    pub fn redo(&mut self) -> Result<Json, ApiFailure> {
+        let next = self
+            .redo
+            .pop()
+            .ok_or_else(|| ApiFailure::bad_request("nothing to redo"))?;
+        let current = std::mem::replace(&mut self.font, next);
+        self.undo.push(current);
+        if self.undo.len() > MAX_HISTORY {
+            self.undo.remove(0);
+        }
+        self.revision = self.revision.saturating_add(1);
+        Ok(self.state_json())
     }
 
     pub fn state_json(&self) -> Json {
@@ -162,6 +221,8 @@ impl Project {
         }
         Json::object([
             ("revision".into(), Json::number(self.revision as f64)),
+            ("canUndo".into(), Json::Bool(!self.undo.is_empty())),
+            ("canRedo".into(), Json::Bool(!self.redo.is_empty())),
             ("family".into(), Json::string(self.font.names.family())),
             ("glyphCount".into(), Json::number(self.font.glyphs.len() as f64)),
             ("unitsPerEm".into(), Json::number(f64::from(metrics.units_per_em))),
@@ -214,6 +275,10 @@ impl Project {
     }
 
     pub fn edit_glyph(&mut self, input: &Json) -> Result<Json, ApiFailure> {
+        self.transaction(|project| project.edit_glyph_inner(input))
+    }
+
+    fn edit_glyph_inner(&mut self, input: &Json) -> Result<Json, ApiFailure> {
         let gid = input
             .get("gid")
             .and_then(Json::as_i64)
@@ -270,11 +335,14 @@ impl Project {
         self.font
             .validate()
             .map_err(|error| ApiFailure::unprocessable(format!("font is invalid: {error}")))?;
-        self.revision = self.revision.saturating_add(1);
         self.glyph_json(gid)
     }
 
     pub fn add_glyph(&mut self, input: &Json) -> Result<Json, ApiFailure> {
+        self.transaction(|project| project.add_glyph_inner(input))
+    }
+
+    fn add_glyph_inner(&mut self, input: &Json) -> Result<Json, ApiFailure> {
         let ch = input
             .get("char")
             .and_then(Json::as_str)
@@ -316,11 +384,15 @@ impl Project {
         self.font
             .validate()
             .map_err(|error| ApiFailure::unprocessable(format!("font is invalid: {error}")))?;
-        self.revision = self.revision.saturating_add(1);
         self.glyph_json(gid)
     }
 
     pub fn update_metrics(&mut self, input: &Json) -> Result<Json, ApiFailure> {
+        self.transaction(|project| project.update_metrics_inner(input))?;
+        Ok(self.state_json())
+    }
+
+    fn update_metrics_inner(&mut self, input: &Json) -> Result<(), ApiFailure> {
         let mut metrics = self.font.metrics;
         if let Some(value) = input.get("unitsPerEm").and_then(Json::as_i64) {
             if !(16..=16_384).contains(&value) {
@@ -360,11 +432,15 @@ impl Project {
         self.font
             .validate()
             .map_err(|error| ApiFailure::unprocessable(format!("font is invalid: {error}")))?;
-        self.revision = self.revision.saturating_add(1);
-        Ok(self.state_json())
+        Ok(())
     }
 
     pub fn update_axis(&mut self, input: &Json) -> Result<Json, ApiFailure> {
+        self.transaction(|project| project.update_axis_inner(input))?;
+        Ok(self.state_json())
+    }
+
+    fn update_axis_inner(&mut self, input: &Json) -> Result<(), ApiFailure> {
         let tag = input
             .get("tag")
             .and_then(Json::as_str)
@@ -428,8 +504,7 @@ impl Project {
         self.font
             .validate()
             .map_err(|error| ApiFailure::unprocessable(format!("font is invalid: {error}")))?;
-        self.revision = self.revision.saturating_add(1);
-        Ok(self.state_json())
+        Ok(())
     }
 
     pub fn shape_json(&self, input: &Json) -> Result<Json, ApiFailure> {
@@ -868,6 +943,46 @@ mod tests {
             .and_then(Json::as_object)
             .expect("outlines")
             .is_empty());
+    }
+
+
+    #[test]
+    fn undo_redo_and_failed_edits_are_transactional() {
+        let mut project = Project::new().expect("project");
+        let original_ascender = project.font.metrics.ascender;
+        let metrics = Json::object([("ascender".into(), Json::number(760))]);
+        project.update_metrics(&metrics).expect("metrics");
+        assert_eq!(project.font.metrics.ascender, 760);
+        assert!(project.state_json().get("canUndo").and_then(Json::as_bool) == Some(true));
+        let undo = project.undo().expect("undo");
+        assert_eq!(project.font.metrics.ascender, original_ascender);
+        assert_eq!(undo.get("canRedo").and_then(Json::as_bool), Some(true));
+        project.redo().expect("redo");
+        assert_eq!(project.font.metrics.ascender, 760);
+
+        let revision = project.revision;
+        let before = project.font.metrics;
+        let invalid = Json::object([("descender".into(), Json::number(9000))]);
+        assert!(project.update_metrics(&invalid).is_err());
+        assert_eq!(project.font.metrics, before);
+        assert_eq!(project.revision, revision);
+        assert_eq!(project.font.glyphs.len(), project.font.glyphs.len());
+    }
+
+    #[test]
+    fn history_is_bounded() {
+        let mut project = Project::new().expect("project");
+        for index in 0..(MAX_HISTORY + 8) {
+            let metrics = Json::object([("ascender".into(), Json::number((700 + (index % 50)) as f64))]);
+            project.update_metrics(&metrics).expect("metrics");
+        }
+        assert_eq!(project.undo.len(), MAX_HISTORY);
+        let mut undos = 0;
+        while project.undo().is_ok() {
+            undos += 1;
+        }
+        assert_eq!(undos, MAX_HISTORY);
+        assert!(project.undo().is_err());
     }
 
     #[test]

@@ -290,6 +290,26 @@ fn handle_post(
                 Err(error) => api_error(error).write_to(stream),
             };
         }
+        "/api/undo" => {
+            let result = state.project().undo();
+            return match result {
+                Ok(value) => {
+                    state.broadcast();
+                    Response::json(200, "OK", &value).write_to(stream)
+                }
+                Err(error) => api_error(error).write_to(stream),
+            };
+        }
+        "/api/redo" => {
+            let result = state.project().redo();
+            return match result {
+                Ok(value) => {
+                    state.broadcast();
+                    Response::json(200, "OK", &value).write_to(stream)
+                }
+                Err(error) => api_error(error).write_to(stream),
+            };
+        }
         _ => {
             return Response::error(404, "Not Found", "unknown API route").write_to(stream)
         }
