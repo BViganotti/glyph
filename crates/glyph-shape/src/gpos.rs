@@ -427,6 +427,68 @@ mod tests {
         assert_eq!(glyphs[0].x_advance, 500, "coverage excludes glyph 2");
     }
 
+
+    #[test]
+    fn all_placement_fields_are_applied() {
+        let font = shape_font(layout(
+            LookupKind::SinglePos {
+                coverage: vec![1],
+                values: vec![ValueRecord {
+                    x_placement: 7,
+                    y_placement: -4,
+                    x_advance: -12,
+                    y_advance: 3,
+                }],
+            },
+            *b"dist",
+        ));
+        let glyphs = apply_gpos(
+            &font,
+            &buffer(&[1]),
+            &[LookupRun { lookup: 0, alternate: 0 }],
+            &[],
+        )
+        .expect("gpos");
+        assert_eq!(glyphs[0].x_offset, 7);
+        assert_eq!(glyphs[0].y_offset, -4);
+        assert_eq!(glyphs[0].x_advance, 488);
+        assert_eq!(glyphs[0].y_advance, 3);
+    }
+
+    #[test]
+    fn pair_second_record_is_applied_to_the_next_glyph() {
+        let font = shape_font(layout(
+            LookupKind::Pair {
+                coverage: vec![1],
+                pairs: vec![PairEntry {
+                    first: 1,
+                    second: 2,
+                    value: PairAdjustment {
+                        first: ValueRecord::default(),
+                        second: ValueRecord {
+                            x_placement: 3,
+                            y_placement: 4,
+                            x_advance: -10,
+                            y_advance: 5,
+                        },
+                    },
+                }],
+            },
+            *b"kern",
+        ));
+        let glyphs = apply_gpos(
+            &font,
+            &buffer(&[1, 2]),
+            &[LookupRun { lookup: 0, alternate: 0 }],
+            &[],
+        )
+        .expect("gpos");
+        assert_eq!(glyphs[1].x_offset, 3);
+        assert_eq!(glyphs[1].y_offset, 4);
+        assert_eq!(glyphs[1].x_advance, 490);
+        assert_eq!(glyphs[1].y_advance, 5);
+    }
+
     #[test]
     fn mark_to_base_positions_mark() {
         let font = shape_font(layout(
