@@ -73,10 +73,10 @@ slice per commit, every commit green. Milestones:
 | P5 Studio | JSON, HTTP, token security, SSE, demo typeface, API, browser editor, Playwright |
 | P6 hardening | 100-font round trip, 1,000 malformed fonts, fuzzing, benchmarks, docs, coverage, this report |
 
-Commit count: **97** at the time this report was authored, with all slices
-pushed to the public repository. The prompt required at least 90 and targeted
-100+; the final verification commit may bring the count to 100. No empty
-commits were used: each adds implementation, tests, docs or policy.
+Commit count: **100**, with all slices pushed to the public repository. The
+prompt required at least 90 and targeted 100+. No empty commits were used:
+each adds implementation, tests, docs or policy. The final verification run
+was performed on this head.
 
 ## Tests
 
