@@ -4,3 +4,7 @@
 *.pdb
 .DS_Store
 *.swp
+node_modules/
+test-results/
+playwright-report/
+.fuzz-corpus/
