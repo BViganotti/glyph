@@ -28,7 +28,14 @@ pub use gdef::{parse_gdef, write_gdef, Gdef};
 pub use gpos::{parse_gpos, write_gpos};
 pub use gsub::{parse_gsub, write_gsub};
 pub use kern::Kerning;
-pub use layout::{ClassDef, FeatureRecord, LangSys, Layout, Lookup, LookupKind, ScriptRecord, ValueRecord};
+pub use layout::{
+    Anchor, BaseRecord, ClassDef, FeatureRecord, LangSys, Layout, Ligature, Lookup, LookupKind,
+    MarkBase, MarkRecord, PairAdjustment, PairEntry, ScriptRecord, ValueRecord,
+    GDEF_CLASS_BASE, GDEF_CLASS_COMPONENT, GDEF_CLASS_LIGATURE, GDEF_CLASS_MARK,
+    LOOKUP_FLAG_IGNORE_BASE, LOOKUP_FLAG_IGNORE_LIGATURES, LOOKUP_FLAG_IGNORE_MARKS,
+    LOOKUP_FLAG_MARK_ATTACHMENT_TYPE_MASK, LOOKUP_FLAG_RIGHT_TO_LEFT,
+    LOOKUP_FLAG_USE_MARK_FILTERING_SET,
+};
 pub use glyf::{parse_glyf, parse_loca, write_glyf, write_loca, GlyphPoints};
 pub use name::NameTable;
 pub use post::PostTable;

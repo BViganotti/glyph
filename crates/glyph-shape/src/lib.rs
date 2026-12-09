@@ -7,8 +7,11 @@
 
 pub mod buffer;
 pub mod error;
+pub mod gsub;
+pub mod lookup;
 pub mod plan;
 
 pub use buffer::{Buffer, BufferGlyph, MAX_BUFFER_GLYPHS};
 pub use error::ShapeError;
+pub use gsub::apply_gsub;
 pub use plan::{build_plan, detect_script, Direction, LookupRun, ShapeOptions, ShapePlan};
