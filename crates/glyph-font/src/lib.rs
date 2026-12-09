@@ -6,10 +6,12 @@
 #![forbid(unsafe_code)]
 
 pub mod binary;
+pub mod cmap;
 pub mod error;
 pub mod metrics;
 pub mod sfnt;
 
+pub use cmap::Cmap;
 pub use error::{FontError, MAX_FONT_BYTES};
 pub use metrics::{
     FontMetrics, HeadTable, HheaTable, Hmtx, MaxpTable, Os2Metrics, DEFAULT_CREATED,
