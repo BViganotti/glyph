@@ -1032,6 +1032,42 @@ mod tests {
         assert!(names_font.validate().is_err());
     }
 
+
+    #[test]
+    fn export_after_a_full_edit_sequence_is_valid() {
+        let mut project = Project::new().expect("project");
+        let gid = project.font.cmap.lookup('B').expect("B");
+        let mut glyph = project.glyph_json(gid).expect("glyph");
+        let mut object = glyph.as_object().expect("object").clone();
+        object.insert("advance".into(), Json::number(777));
+        glyph = Json::Object(object);
+        project.edit_glyph(&glyph).expect("edit");
+        project
+            .update_metrics(&Json::object([
+                ("ascender".into(), Json::number(820)),
+                ("descender".into(), Json::number(-180)),
+            ]))
+            .expect("metrics");
+        project
+            .add_glyph(&Json::object([("char".into(), Json::string("Ж"))]))
+            .expect("new glyph");
+        project
+            .update_axis(&Json::object([
+                ("tag".into(), Json::string("wdth")),
+                ("max".into(), Json::number(130)),
+            ]))
+            .expect("axis");
+        project.undo().expect("undo axis");
+        project.undo().expect("undo glyph");
+        project.redo().expect("redo glyph");
+        let bytes = project.export().expect("export");
+        let parsed = Font::parse(&bytes).expect("parse export");
+        assert_eq!(parsed.glyphs.len(), project.font.glyphs.len());
+        assert_eq!(parsed.glyphs[gid as usize].advance, 777);
+        assert_eq!(parsed.metrics.ascender, 820);
+        parsed.validate().expect("export validates");
+    }
+
     #[test]
     fn invalid_geometry_is_rejected() {
         let mut project = Project::new().expect("project");
