@@ -4,3 +4,10 @@
 //! structures are rejected with a diagnostic instead of being guessed.
 
 #![forbid(unsafe_code)]
+
+pub mod binary;
+pub mod error;
+pub mod sfnt;
+
+pub use error::{FontError, MAX_FONT_BYTES};
+pub use sfnt::{checksum, tag, tag_string, SfntFile, Tag, FLAVOR_OTTO, FLAVOR_TRUETYPE};
