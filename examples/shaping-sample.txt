@@ -1,0 +1,31 @@
+Glyph Sans shaping sample
+
+text: Glyph Studio fi AV To é
+script: latn
+glyphs: 23
+width: 10100
+
+gid  glyph  name                 cluster  advance 
+40   40     G                    0        700     
+77   77     l                    1        270     
+90   90     y                    2        500     
+81   81     p                    3        550     
+73   73     h                    4        550     
+1    1      space                5        250     
+52   52     S                    6        610     
+85   85     t                    7        360     
+86   86     u                    8        550     
+69   69     d                    9        550     
+74   74     i                    10       270     
+80   80     o                    11       540     
+1    1      space                12       250     
+97   97     fi                   13       610     
+1    1      space                15       250     
+34   34     A                    16       560     
+55   55     V                    17       620     
+1    1      space                18       250     
+53   53     T                    19       550     
+80   80     o                    20       540     
+1    1      space                21       250     
+70   70     e                    22       520     
+96   96     acutecomb            22       0       

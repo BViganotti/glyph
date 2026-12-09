@@ -1,0 +1,1216 @@
+{
+  "axes": [
+    {
+      "default": 400,
+      "max": 900,
+      "min": 100,
+      "name": "Weight",
+      "tag": "wght"
+    },
+    {
+      "default": 100,
+      "max": 125,
+      "min": 75,
+      "name": "Width",
+      "tag": "wdth"
+    },
+    {
+      "default": 0,
+      "max": 12,
+      "min": 0,
+      "name": "Slant",
+      "tag": "slnt"
+    }
+  ],
+  "family": "Glyph Sans",
+  "features": [
+    "kern",
+    "liga",
+    "mark",
+    "salt"
+  ],
+  "glyphCount": 100,
+  "glyphs": [
+    {
+      "advance": 560,
+      "char": null,
+      "codepoint": null,
+      "contours": 18,
+      "gid": 0,
+      "lsb": 16,
+      "mark": false,
+      "name": ".notdef",
+      "points": 72
+    },
+    {
+      "advance": 250,
+      "char": " ",
+      "codepoint": 32,
+      "contours": 0,
+      "gid": 1,
+      "lsb": 0,
+      "mark": false,
+      "name": "space",
+      "points": 0
+    },
+    {
+      "advance": 280,
+      "char": "!",
+      "codepoint": 33,
+      "contours": 60,
+      "gid": 2,
+      "lsb": 42,
+      "mark": false,
+      "name": "exclam",
+      "points": 240
+    },
+    {
+      "advance": 320,
+      "char": "\"",
+      "codepoint": 34,
+      "contours": 6,
+      "gid": 3,
+      "lsb": 46,
+      "mark": false,
+      "name": "quotedbl",
+      "points": 24
+    },
+    {
+      "advance": 600,
+      "char": "#",
+      "codepoint": 35,
+      "contours": 12,
+      "gid": 4,
+      "lsb": 16,
+      "mark": false,
+      "name": "numbersign",
+      "points": 48
+    },
+    {
+      "advance": 600,
+      "char": "$",
+      "codepoint": 36,
+      "contours": 26,
+      "gid": 5,
+      "lsb": 26,
+      "mark": false,
+      "name": "dollar",
+      "points": 104
+    },
+    {
+      "advance": 680,
+      "char": "%",
+      "codepoint": 37,
+      "contours": 117,
+      "gid": 6,
+      "lsb": 26,
+      "mark": false,
+      "name": "percent",
+      "points": 468
+    },
+    {
+      "advance": 640,
+      "char": "&",
+      "codepoint": 38,
+      "contours": 23,
+      "gid": 7,
+      "lsb": 56,
+      "mark": false,
+      "name": "ampersand",
+      "points": 92
+    },
+    {
+      "advance": 220,
+      "char": "'",
+      "codepoint": 39,
+      "contours": 3,
+      "gid": 8,
+      "lsb": 46,
+      "mark": false,
+      "name": "quotesingle",
+      "points": 12
+    },
+    {
+      "advance": 300,
+      "char": "(",
+      "codepoint": 40,
+      "contours": 29,
+      "gid": 9,
+      "lsb": 36,
+      "mark": false,
+      "name": "parenleft",
+      "points": 116
+    },
+    {
+      "advance": 300,
+      "char": ")",
+      "codepoint": 41,
+      "contours": 29,
+      "gid": 10,
+      "lsb": 36,
+      "mark": false,
+      "name": "parenright",
+      "points": 116
+    },
+    {
+      "advance": 500,
+      "char": "*",
+      "codepoint": 42,
+      "contours": 9,
+      "gid": 11,
+      "lsb": 66,
+      "mark": false,
+      "name": "asterisk",
+      "points": 36
+    },
+    {
+      "advance": 520,
+      "char": "+",
+      "codepoint": 43,
+      "contours": 6,
+      "gid": 12,
+      "lsb": 36,
+      "mark": false,
+      "name": "plus",
+      "points": 24
+    },
+    {
+      "advance": 260,
+      "char": ",",
+      "codepoint": 44,
+      "contours": 3,
+      "gid": 13,
+      "lsb": 36,
+      "mark": false,
+      "name": "comma",
+      "points": 12
+    },
+    {
+      "advance": 380,
+      "char": "-",
+      "codepoint": 45,
+      "contours": 3,
+      "gid": 14,
+      "lsb": 26,
+      "mark": false,
+      "name": "hyphen",
+      "points": 12
+    },
+    {
+      "advance": 260,
+      "char": ".",
+      "codepoint": 46,
+      "contours": 57,
+      "gid": 15,
+      "lsb": 22,
+      "mark": false,
+      "name": "period",
+      "points": 228
+    },
+    {
+      "advance": 480,
+      "char": "/",
+      "codepoint": 47,
+      "contours": 3,
+      "gid": 16,
+      "lsb": 16,
+      "mark": false,
+      "name": "slash",
+      "points": 12
+    },
+    {
+      "advance": 580,
+      "char": "0",
+      "codepoint": 48,
+      "contours": 57,
+      "gid": 17,
+      "lsb": 46,
+      "mark": false,
+      "name": "zero",
+      "points": 228
+    },
+    {
+      "advance": 580,
+      "char": "1",
+      "codepoint": 49,
+      "contours": 8,
+      "gid": 18,
+      "lsb": 76,
+      "mark": false,
+      "name": "one",
+      "points": 32
+    },
+    {
+      "advance": 580,
+      "char": "2",
+      "codepoint": 50,
+      "contours": 34,
+      "gid": 19,
+      "lsb": 66,
+      "mark": false,
+      "name": "two",
+      "points": 136
+    },
+    {
+      "advance": 580,
+      "char": "3",
+      "codepoint": 51,
+      "contours": 54,
+      "gid": 20,
+      "lsb": 62,
+      "mark": false,
+      "name": "three",
+      "points": 216
+    },
+    {
+      "advance": 580,
+      "char": "4",
+      "codepoint": 52,
+      "contours": 7,
+      "gid": 21,
+      "lsb": 16,
+      "mark": false,
+      "name": "four",
+      "points": 28
+    },
+    {
+      "advance": 580,
+      "char": "5",
+      "codepoint": 53,
+      "contours": 20,
+      "gid": 22,
+      "lsb": 26,
+      "mark": false,
+      "name": "five",
+      "points": 80
+    },
+    {
+      "advance": 580,
+      "char": "6",
+      "codepoint": 54,
+      "contours": 66,
+      "gid": 23,
+      "lsb": 36,
+      "mark": false,
+      "name": "six",
+      "points": 264
+    },
+    {
+      "advance": 580,
+      "char": "7",
+      "codepoint": 55,
+      "contours": 5,
+      "gid": 24,
+      "lsb": 36,
+      "mark": false,
+      "name": "seven",
+      "points": 20
+    },
+    {
+      "advance": 580,
+      "char": "8",
+      "codepoint": 56,
+      "contours": 114,
+      "gid": 25,
+      "lsb": 56,
+      "mark": false,
+      "name": "eight",
+      "points": 456
+    },
+    {
+      "advance": 580,
+      "char": "9",
+      "codepoint": 57,
+      "contours": 64,
+      "gid": 26,
+      "lsb": 36,
+      "mark": false,
+      "name": "nine",
+      "points": 256
+    },
+    {
+      "advance": 260,
+      "char": ":",
+      "codepoint": 58,
+      "contours": 114,
+      "gid": 27,
+      "lsb": 32,
+      "mark": false,
+      "name": "colon",
+      "points": 456
+    },
+    {
+      "advance": 260,
+      "char": ";",
+      "codepoint": 59,
+      "contours": 60,
+      "gid": 28,
+      "lsb": 36,
+      "mark": false,
+      "name": "semicolon",
+      "points": 240
+    },
+    {
+      "advance": 480,
+      "char": "<",
+      "codepoint": 60,
+      "contours": 5,
+      "gid": 29,
+      "lsb": 16,
+      "mark": false,
+      "name": "less",
+      "points": 20
+    },
+    {
+      "advance": 520,
+      "char": "=",
+      "codepoint": 61,
+      "contours": 6,
+      "gid": 30,
+      "lsb": 36,
+      "mark": false,
+      "name": "equal",
+      "points": 24
+    },
+    {
+      "advance": 480,
+      "char": ">",
+      "codepoint": 62,
+      "contours": 5,
+      "gid": 31,
+      "lsb": 16,
+      "mark": false,
+      "name": "greater",
+      "points": 20
+    },
+    {
+      "advance": 520,
+      "char": "?",
+      "codepoint": 63,
+      "contours": 87,
+      "gid": 32,
+      "lsb": 76,
+      "mark": false,
+      "name": "question",
+      "points": 348
+    },
+    {
+      "advance": 760,
+      "char": "@",
+      "codepoint": 64,
+      "contours": 119,
+      "gid": 33,
+      "lsb": 36,
+      "mark": false,
+      "name": "at",
+      "points": 476
+    },
+    {
+      "advance": 640,
+      "char": "A",
+      "codepoint": 65,
+      "contours": 8,
+      "gid": 34,
+      "lsb": 16,
+      "mark": false,
+      "name": "A",
+      "points": 32
+    },
+    {
+      "advance": 600,
+      "char": "B",
+      "codepoint": 66,
+      "contours": 25,
+      "gid": 35,
+      "lsb": 56,
+      "mark": false,
+      "name": "B",
+      "points": 100
+    },
+    {
+      "advance": 620,
+      "char": "C",
+      "codepoint": 67,
+      "contours": 45,
+      "gid": 36,
+      "lsb": 26,
+      "mark": false,
+      "name": "C",
+      "points": 180
+    },
+    {
+      "advance": 650,
+      "char": "D",
+      "codepoint": 68,
+      "contours": 18,
+      "gid": 37,
+      "lsb": 56,
+      "mark": false,
+      "name": "D",
+      "points": 72
+    },
+    {
+      "advance": 560,
+      "char": "E",
+      "codepoint": 69,
+      "contours": 12,
+      "gid": 38,
+      "lsb": 56,
+      "mark": false,
+      "name": "E",
+      "points": 48
+    },
+    {
+      "advance": 520,
+      "char": "F",
+      "codepoint": 70,
+      "contours": 9,
+      "gid": 39,
+      "lsb": 56,
+      "mark": false,
+      "name": "F",
+      "points": 36
+    },
+    {
+      "advance": 700,
+      "char": "G",
+      "codepoint": 71,
+      "contours": 51,
+      "gid": 40,
+      "lsb": 36,
+      "mark": false,
+      "name": "G",
+      "points": 204
+    },
+    {
+      "advance": 650,
+      "char": "H",
+      "codepoint": 72,
+      "contours": 9,
+      "gid": 41,
+      "lsb": 46,
+      "mark": false,
+      "name": "H",
+      "points": 36
+    },
+    {
+      "advance": 300,
+      "char": "I",
+      "codepoint": 73,
+      "contours": 3,
+      "gid": 42,
+      "lsb": 86,
+      "mark": false,
+      "name": "I",
+      "points": 12
+    },
+    {
+      "advance": 500,
+      "char": "J",
+      "codepoint": 74,
+      "contours": 32,
+      "gid": 43,
+      "lsb": 76,
+      "mark": false,
+      "name": "J",
+      "points": 128
+    },
+    {
+      "advance": 610,
+      "char": "K",
+      "codepoint": 75,
+      "contours": 9,
+      "gid": 44,
+      "lsb": 56,
+      "mark": false,
+      "name": "K",
+      "points": 36
+    },
+    {
+      "advance": 500,
+      "char": "L",
+      "codepoint": 76,
+      "contours": 6,
+      "gid": 45,
+      "lsb": 56,
+      "mark": false,
+      "name": "L",
+      "points": 24
+    },
+    {
+      "advance": 760,
+      "char": "M",
+      "codepoint": 77,
+      "contours": 9,
+      "gid": 46,
+      "lsb": 26,
+      "mark": false,
+      "name": "M",
+      "points": 36
+    },
+    {
+      "advance": 660,
+      "char": "N",
+      "codepoint": 78,
+      "contours": 7,
+      "gid": 47,
+      "lsb": 46,
+      "mark": false,
+      "name": "N",
+      "points": 28
+    },
+    {
+      "advance": 720,
+      "char": "O",
+      "codepoint": 79,
+      "contours": 57,
+      "gid": 48,
+      "lsb": 26,
+      "mark": false,
+      "name": "O",
+      "points": 228
+    },
+    {
+      "advance": 580,
+      "char": "P",
+      "codepoint": 80,
+      "contours": 14,
+      "gid": 49,
+      "lsb": 56,
+      "mark": false,
+      "name": "P",
+      "points": 56
+    },
+    {
+      "advance": 720,
+      "char": "Q",
+      "codepoint": 81,
+      "contours": 60,
+      "gid": 50,
+      "lsb": 26,
+      "mark": false,
+      "name": "Q",
+      "points": 240
+    },
+    {
+      "advance": 620,
+      "char": "R",
+      "codepoint": 82,
+      "contours": 17,
+      "gid": 51,
+      "lsb": 56,
+      "mark": false,
+      "name": "R",
+      "points": 68
+    },
+    {
+      "advance": 610,
+      "char": "S",
+      "codepoint": 83,
+      "contours": 23,
+      "gid": 52,
+      "lsb": 36,
+      "mark": false,
+      "name": "S",
+      "points": 92
+    },
+    {
+      "advance": 600,
+      "char": "T",
+      "codepoint": 84,
+      "contours": 6,
+      "gid": 53,
+      "lsb": 6,
+      "mark": false,
+      "name": "T",
+      "points": 24
+    },
+    {
+      "advance": 650,
+      "char": "U",
+      "codepoint": 85,
+      "contours": 43,
+      "gid": 54,
+      "lsb": 56,
+      "mark": false,
+      "name": "U",
+      "points": 172
+    },
+    {
+      "advance": 620,
+      "char": "V",
+      "codepoint": 86,
+      "contours": 5,
+      "gid": 55,
+      "lsb": 16,
+      "mark": false,
+      "name": "V",
+      "points": 20
+    },
+    {
+      "advance": 810,
+      "char": "W",
+      "codepoint": 87,
+      "contours": 9,
+      "gid": 56,
+      "lsb": 6,
+      "mark": false,
+      "name": "W",
+      "points": 36
+    },
+    {
+      "advance": 620,
+      "char": "X",
+      "codepoint": 88,
+      "contours": 6,
+      "gid": 57,
+      "lsb": 36,
+      "mark": false,
+      "name": "X",
+      "points": 24
+    },
+    {
+      "advance": 610,
+      "char": "Y",
+      "codepoint": 89,
+      "contours": 9,
+      "gid": 58,
+      "lsb": 36,
+      "mark": false,
+      "name": "Y",
+      "points": 36
+    },
+    {
+      "advance": 600,
+      "char": "Z",
+      "codepoint": 90,
+      "contours": 7,
+      "gid": 59,
+      "lsb": 36,
+      "mark": false,
+      "name": "Z",
+      "points": 28
+    },
+    {
+      "advance": 300,
+      "char": "[",
+      "codepoint": 91,
+      "contours": 7,
+      "gid": 60,
+      "lsb": 56,
+      "mark": false,
+      "name": "bracketleft",
+      "points": 28
+    },
+    {
+      "advance": 480,
+      "char": "\\",
+      "codepoint": 92,
+      "contours": 3,
+      "gid": 61,
+      "lsb": 16,
+      "mark": false,
+      "name": "backslash",
+      "points": 12
+    },
+    {
+      "advance": 300,
+      "char": "]",
+      "codepoint": 93,
+      "contours": 7,
+      "gid": 62,
+      "lsb": 16,
+      "mark": false,
+      "name": "bracketright",
+      "points": 28
+    },
+    {
+      "advance": 480,
+      "char": "^",
+      "codepoint": 94,
+      "contours": 5,
+      "gid": 63,
+      "lsb": 16,
+      "mark": false,
+      "name": "asciicircum",
+      "points": 20
+    },
+    {
+      "advance": 600,
+      "char": "_",
+      "codepoint": 95,
+      "contours": 3,
+      "gid": 64,
+      "lsb": -14,
+      "mark": false,
+      "name": "underscore",
+      "points": 12
+    },
+    {
+      "advance": 280,
+      "char": "`",
+      "codepoint": 96,
+      "contours": 3,
+      "gid": 65,
+      "lsb": 26,
+      "mark": false,
+      "name": "grave",
+      "points": 12
+    },
+    {
+      "advance": 530,
+      "char": "a",
+      "codepoint": 97,
+      "contours": 60,
+      "gid": 66,
+      "lsb": 11,
+      "mark": false,
+      "name": "a",
+      "points": 240
+    },
+    {
+      "advance": 550,
+      "char": "b",
+      "codepoint": 98,
+      "contours": 60,
+      "gid": 67,
+      "lsb": 41,
+      "mark": false,
+      "name": "b",
+      "points": 240
+    },
+    {
+      "advance": 500,
+      "char": "c",
+      "codepoint": 99,
+      "contours": 41,
+      "gid": 68,
+      "lsb": 31,
+      "mark": false,
+      "name": "c",
+      "points": 164
+    },
+    {
+      "advance": 550,
+      "char": "d",
+      "codepoint": 100,
+      "contours": 60,
+      "gid": 69,
+      "lsb": 36,
+      "mark": false,
+      "name": "d",
+      "points": 240
+    },
+    {
+      "advance": 520,
+      "char": "e",
+      "codepoint": 101,
+      "contours": 60,
+      "gid": 70,
+      "lsb": 21,
+      "mark": false,
+      "name": "e",
+      "points": 240
+    },
+    {
+      "advance": 340,
+      "char": "f",
+      "codepoint": 102,
+      "contours": 10,
+      "gid": 71,
+      "lsb": 6,
+      "mark": false,
+      "name": "f",
+      "points": 40
+    },
+    {
+      "advance": 550,
+      "char": "g",
+      "codepoint": 103,
+      "contours": 85,
+      "gid": 72,
+      "lsb": 46,
+      "mark": false,
+      "name": "g",
+      "points": 340
+    },
+    {
+      "advance": 550,
+      "char": "h",
+      "codepoint": 104,
+      "contours": 12,
+      "gid": 73,
+      "lsb": 46,
+      "mark": false,
+      "name": "h",
+      "points": 48
+    },
+    {
+      "advance": 270,
+      "char": "i",
+      "codepoint": 105,
+      "contours": 60,
+      "gid": 74,
+      "lsb": 42,
+      "mark": false,
+      "name": "i",
+      "points": 240
+    },
+    {
+      "advance": 300,
+      "char": "j",
+      "codepoint": 106,
+      "contours": 81,
+      "gid": 75,
+      "lsb": 14,
+      "mark": false,
+      "name": "j",
+      "points": 324
+    },
+    {
+      "advance": 530,
+      "char": "k",
+      "codepoint": 107,
+      "contours": 9,
+      "gid": 76,
+      "lsb": 56,
+      "mark": false,
+      "name": "k",
+      "points": 36
+    },
+    {
+      "advance": 270,
+      "char": "l",
+      "codepoint": 108,
+      "contours": 3,
+      "gid": 77,
+      "lsb": 76,
+      "mark": false,
+      "name": "l",
+      "points": 12
+    },
+    {
+      "advance": 780,
+      "char": "m",
+      "codepoint": 109,
+      "contours": 21,
+      "gid": 78,
+      "lsb": 36,
+      "mark": false,
+      "name": "m",
+      "points": 84
+    },
+    {
+      "advance": 550,
+      "char": "n",
+      "codepoint": 110,
+      "contours": 12,
+      "gid": 79,
+      "lsb": 46,
+      "mark": false,
+      "name": "n",
+      "points": 48
+    },
+    {
+      "advance": 540,
+      "char": "o",
+      "codepoint": 111,
+      "contours": 57,
+      "gid": 80,
+      "lsb": 6,
+      "mark": false,
+      "name": "o",
+      "points": 228
+    },
+    {
+      "advance": 550,
+      "char": "p",
+      "codepoint": 112,
+      "contours": 60,
+      "gid": 81,
+      "lsb": 41,
+      "mark": false,
+      "name": "p",
+      "points": 240
+    },
+    {
+      "advance": 550,
+      "char": "q",
+      "codepoint": 113,
+      "contours": 60,
+      "gid": 82,
+      "lsb": 36,
+      "mark": false,
+      "name": "q",
+      "points": 240
+    },
+    {
+      "advance": 410,
+      "char": "r",
+      "codepoint": 114,
+      "contours": 8,
+      "gid": 83,
+      "lsb": 46,
+      "mark": false,
+      "name": "r",
+      "points": 32
+    },
+    {
+      "advance": 500,
+      "char": "s",
+      "codepoint": 115,
+      "contours": 23,
+      "gid": 84,
+      "lsb": 16,
+      "mark": false,
+      "name": "s",
+      "points": 92
+    },
+    {
+      "advance": 360,
+      "char": "t",
+      "codepoint": 116,
+      "contours": 10,
+      "gid": 85,
+      "lsb": 6,
+      "mark": false,
+      "name": "t",
+      "points": 40
+    },
+    {
+      "advance": 550,
+      "char": "u",
+      "codepoint": 117,
+      "contours": 35,
+      "gid": 86,
+      "lsb": 46,
+      "mark": false,
+      "name": "u",
+      "points": 140
+    },
+    {
+      "advance": 500,
+      "char": "v",
+      "codepoint": 118,
+      "contours": 5,
+      "gid": 87,
+      "lsb": 16,
+      "mark": false,
+      "name": "v",
+      "points": 20
+    },
+    {
+      "advance": 720,
+      "char": "w",
+      "codepoint": 119,
+      "contours": 9,
+      "gid": 88,
+      "lsb": -4,
+      "mark": false,
+      "name": "w",
+      "points": 36
+    },
+    {
+      "advance": 500,
+      "char": "x",
+      "codepoint": 120,
+      "contours": 6,
+      "gid": 89,
+      "lsb": 26,
+      "mark": false,
+      "name": "x",
+      "points": 24
+    },
+    {
+      "advance": 500,
+      "char": "y",
+      "codepoint": 121,
+      "contours": 8,
+      "gid": 90,
+      "lsb": 16,
+      "mark": false,
+      "name": "y",
+      "points": 32
+    },
+    {
+      "advance": 500,
+      "char": "z",
+      "codepoint": 122,
+      "contours": 7,
+      "gid": 91,
+      "lsb": 26,
+      "mark": false,
+      "name": "z",
+      "points": 28
+    },
+    {
+      "advance": 320,
+      "char": "{",
+      "codepoint": 123,
+      "contours": 49,
+      "gid": 92,
+      "lsb": -14,
+      "mark": false,
+      "name": "braceleft",
+      "points": 196
+    },
+    {
+      "advance": 300,
+      "char": "|",
+      "codepoint": 124,
+      "contours": 3,
+      "gid": 93,
+      "lsb": 86,
+      "mark": false,
+      "name": "bar",
+      "points": 12
+    },
+    {
+      "advance": 320,
+      "char": "}",
+      "codepoint": 125,
+      "contours": 49,
+      "gid": 94,
+      "lsb": -44,
+      "mark": false,
+      "name": "braceright",
+      "points": 196
+    },
+    {
+      "advance": 560,
+      "char": "~",
+      "codepoint": 126,
+      "contours": 11,
+      "gid": 95,
+      "lsb": -4,
+      "mark": false,
+      "name": "asciitilde",
+      "points": 44
+    },
+    {
+      "advance": 0,
+      "char": "́",
+      "codepoint": 769,
+      "contours": 3,
+      "gid": 96,
+      "lsb": -44,
+      "mark": true,
+      "name": "acutecomb",
+      "points": 12
+    },
+    {
+      "advance": 610,
+      "char": null,
+      "codepoint": null,
+      "contours": 70,
+      "gid": 97,
+      "lsb": 6,
+      "mark": false,
+      "name": "fi",
+      "points": 280
+    },
+    {
+      "advance": 610,
+      "char": null,
+      "codepoint": null,
+      "contours": 13,
+      "gid": 98,
+      "lsb": 6,
+      "mark": false,
+      "name": "fl",
+      "points": 52
+    },
+    {
+      "advance": 550,
+      "char": null,
+      "codepoint": null,
+      "contours": 81,
+      "gid": 99,
+      "lsb": 46,
+      "mark": false,
+      "name": "g.alt",
+      "points": 324
+    }
+  ],
+  "instances": [
+    {
+      "coordinates": [
+        {
+          "tag": "wght",
+          "value": 100
+        },
+        {
+          "tag": "wdth",
+          "value": 100
+        },
+        {
+          "tag": "slnt",
+          "value": 0
+        }
+      ],
+      "name": "Light"
+    },
+    {
+      "coordinates": [
+        {
+          "tag": "wght",
+          "value": 400
+        },
+        {
+          "tag": "wdth",
+          "value": 100
+        },
+        {
+          "tag": "slnt",
+          "value": 0
+        }
+      ],
+      "name": "Regular"
+    },
+    {
+      "coordinates": [
+        {
+          "tag": "wght",
+          "value": 700
+        },
+        {
+          "tag": "wdth",
+          "value": 100
+        },
+        {
+          "tag": "slnt",
+          "value": 0
+        }
+      ],
+      "name": "Bold"
+    },
+    {
+      "coordinates": [
+        {
+          "tag": "wght",
+          "value": 700
+        },
+        {
+          "tag": "wdth",
+          "value": 100
+        },
+        {
+          "tag": "slnt",
+          "value": 12
+        }
+      ],
+      "name": "Bold Italic"
+    }
+  ],
+  "metrics": {
+    "ascender": 800,
+    "capHeight": 700,
+    "descender": -200,
+    "lineGap": 0,
+    "underlinePosition": -110,
+    "underlineThickness": 55,
+    "xHeight": 500
+  },
+  "revision": 1,
+  "unitsPerEm": 1000
+}
