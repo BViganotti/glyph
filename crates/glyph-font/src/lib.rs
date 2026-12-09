@@ -13,6 +13,7 @@ pub mod metrics;
 pub mod name;
 pub mod post;
 pub mod sfnt;
+pub mod var;
 
 pub use cmap::Cmap;
 pub use error::{FontError, MAX_FONT_BYTES};
@@ -24,3 +25,4 @@ pub use metrics::{
     DEFAULT_REVISION,
 };
 pub use sfnt::{checksum, tag, tag_string, SfntFile, Tag, FLAVOR_OTTO, FLAVOR_TRUETYPE};
+pub use var::{Axis, Delta, Fvar, Gvar, NamedInstance, TupleVariation, PHANTOM_POINTS};
