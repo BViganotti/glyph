@@ -361,3 +361,143 @@ pub fn cmap_gid(ch: char) -> u16 {
 pub fn is_mark(gid: u16) -> bool {
     gid == GID_ACUTE
 }
+
+/// Independent, deliberately small reference shaper for the fixture font.
+/// It knows only the fixture's intended rules, not the production tables or
+/// application code. Used to cross-check 100 shaping fixtures.
+#[derive(Clone, Copy, Debug)]
+pub struct ReferenceOptions {
+    pub liga: bool,
+    pub salt: bool,
+    pub ss01: bool,
+    pub kern: bool,
+    pub mark: bool,
+    pub dist: bool,
+    pub weight_max: bool,
+}
+
+impl Default for ReferenceOptions {
+    fn default() -> Self {
+        Self {
+            liga: true,
+            salt: false,
+            ss01: false,
+            kern: true,
+            mark: true,
+            dist: false,
+            weight_max: false,
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ReferenceGlyph {
+    pub gid: u16,
+    pub cluster: u32,
+    pub advance: i32,
+}
+
+pub fn reference_shape(text: &str, options: ReferenceOptions) -> Vec<ReferenceGlyph> {
+    let mut glyphs: Vec<ReferenceGlyph> = Vec::new();
+    let mut previous_cluster: Option<u32> = None;
+    for (index, ch) in text.chars().enumerate() {
+        let gid = cmap_gid(ch);
+        let mark = is_mark(gid) || ch == '\u{0301}';
+        let cluster = if mark {
+            previous_cluster.unwrap_or(index as u32)
+        } else {
+            index as u32
+        };
+        glyphs.push(ReferenceGlyph {
+            gid,
+            cluster,
+            advance: base_advance(gid),
+        });
+        previous_cluster = Some(cluster);
+    }
+
+    if options.liga {
+        let mut index = 0usize;
+        while index + 1 < glyphs.len() {
+            let first = glyphs[index].gid;
+            let second = glyphs[index + 1].gid;
+            let ligature = if first == GID_F && second == GID_I {
+                Some(GID_FI)
+            } else if first == GID_F && second == GID_L {
+                Some(GID_FL)
+            } else {
+                None
+            };
+            if let Some(ligature) = ligature {
+                let cluster = glyphs[index].cluster.min(glyphs[index + 1].cluster);
+                glyphs[index].gid = ligature;
+                glyphs[index].cluster = cluster;
+                glyphs.remove(index + 1);
+            }
+            index += 1;
+        }
+    }
+    if options.salt {
+        for glyph in &mut glyphs {
+            if glyph.gid == GID_a {
+                glyph.gid = GID_a_ALT;
+            } else if glyph.gid == GID_g {
+                glyph.gid = GID_g_ALT;
+            }
+        }
+    }
+    if options.ss01 {
+        for glyph in &mut glyphs {
+            if glyph.gid == GID_A {
+                glyph.gid = GID_B;
+            }
+        }
+    }
+    // GPOS initializes advances after substitution, so reference metrics are
+    // those of the final glyph, not the input characters.
+    for glyph in &mut glyphs {
+        glyph.advance = base_advance(glyph.gid);
+    }
+
+    if options.kern {
+        for index in 0..glyphs.len() {
+            if glyphs[index].gid == GID_ACUTE {
+                continue;
+            }
+            let mut next = index + 1;
+            while next < glyphs.len() && glyphs[next].gid == GID_ACUTE {
+                next += 1;
+            }
+            if next >= glyphs.len() {
+                continue;
+            }
+            let first = glyphs[index].gid;
+            let second = glyphs[next].gid;
+            let mut value = 0;
+            if first == GID_A && second == GID_V {
+                value -= 80;
+            }
+            if first == GID_T && second == GID_O {
+                value -= 50;
+            }
+            if first == GID_B && second == GID_A {
+                value -= 30;
+            }
+            glyphs[index].advance += value;
+        }
+    }
+    if options.dist {
+        for glyph in &mut glyphs {
+            if glyph.gid == GID_A {
+                glyph.advance -= 20;
+            }
+        }
+    }
+    if options.weight_max {
+        for glyph in &mut glyphs {
+            glyph.advance += 50;
+        }
+    }
+    let _ = options.mark;
+    glyphs
+}
