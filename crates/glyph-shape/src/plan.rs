@@ -235,6 +235,70 @@ mod tests {
         assert!(!enabled.contains(&*b"kern"));
     }
 
+
+    #[test]
+    fn only_language_system_features_are_planned() {
+        use glyph_font::{
+            FeatureRecord, Font, LangSys, Layout, Lookup, LookupKind, ScriptRecord,
+        };
+        let mut font = Font::new("Plan Test");
+        font.add_glyph(glyph_font::Glyph::new("g1", 500));
+        font.gsub = Layout {
+            scripts: vec![ScriptRecord {
+                tag: *b"latn",
+                default_lang: Some(LangSys {
+                    required_feature: None,
+                    features: vec![0],
+                }),
+                languages: Vec::new(),
+            }],
+            features: vec![
+                FeatureRecord {
+                    tag: *b"liga",
+                    lookups: vec![0],
+                },
+                FeatureRecord {
+                    tag: *b"salt",
+                    lookups: vec![1],
+                },
+            ],
+            lookups: vec![
+                Lookup {
+                    flags: 0,
+                    mark_filtering_set: None,
+                    kind: LookupKind::SingleSub {
+                        coverage: vec![1],
+                        substitutes: vec![1],
+                    },
+                },
+                Lookup {
+                    flags: 0,
+                    mark_filtering_set: None,
+                    kind: LookupKind::SingleSub {
+                        coverage: vec![1],
+                        substitutes: vec![1],
+                    },
+                },
+            ],
+        };
+        let options = ShapeOptions::default().with_feature(*b"salt");
+        let plan = build_plan(&font, "A", &options);
+        assert_eq!(plan.gsub.len(), 1, "salt is not in the language system");
+        let disabled = ShapeOptions {
+            disabled_features: vec![*b"liga"],
+            ..ShapeOptions::default()
+        };
+        assert!(build_plan(&font, "A", &disabled).gsub.is_empty());
+
+        font.gsub.scripts[0].default_lang.as_mut().expect("lang").required_feature = Some(1);
+        let plan = build_plan(&font, "A", &ShapeOptions {
+            disabled_features: vec![*b"liga"],
+            ..ShapeOptions::default()
+        });
+        assert_eq!(plan.gsub.len(), 1, "the required feature is always applied");
+        assert_eq!(plan.gsub[0].lookup, 1);
+    }
+
     #[test]
     fn extra_features_are_enabled() {
         let options = ShapeOptions::default().with_feature(*b"salt");
