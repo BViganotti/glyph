@@ -11,9 +11,11 @@ pub mod gpos;
 pub mod gsub;
 pub mod lookup;
 pub mod plan;
+pub mod shape;
 
 pub use buffer::{Buffer, BufferGlyph, MAX_BUFFER_GLYPHS};
 pub use error::ShapeError;
 pub use gpos::{apply_gpos, apply_legacy_kerning, PositionedGlyph};
 pub use gsub::apply_gsub;
 pub use plan::{build_plan, detect_script, Direction, LookupRun, ShapeOptions, ShapePlan};
+pub use shape::{is_combining_mark, shape_text, ShapedRun, MAX_INPUT_CHARS};
