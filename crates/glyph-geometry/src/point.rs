@@ -258,6 +258,16 @@ impl Bounds {
     }
 
     #[must_use]
+    pub fn min_point(self) -> Point {
+        Point::new(self.min_x, self.min_y)
+    }
+
+    #[must_use]
+    pub fn max_point(self) -> Point {
+        Point::new(self.max_x, self.max_y)
+    }
+
+    #[must_use]
     pub fn center(self) -> Point {
         if self.is_empty() {
             Point::ZERO
