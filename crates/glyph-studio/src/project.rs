@@ -107,6 +107,10 @@ impl Project {
                     Json::number(glyph.contours.len() as f64),
                 ),
                 ("points".into(), Json::number(points as f64)),
+                (
+                    "mark".into(),
+                    Json::Bool(self.font.gdef.is_mark(index as u16)),
+                ),
             ]));
         }
         let metrics = &self.font.metrics;

@@ -8,3 +8,5 @@ node_modules/
 test-results/
 playwright-report/
 .fuzz-corpus/
+
+tests/artifacts/

@@ -9,7 +9,138 @@
     <link rel="stylesheet" href="/style.css?token=__GLYPH_TOKEN__">
   </head>
   <body data-token="__GLYPH_TOKEN__">
-    <div id="app" aria-live="polite">Loading Glyph Studio…</div>
+    <div id="app" class="app">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">G</span>
+          <div>
+            <h1>Glyph</h1>
+            <p id="family-name">Studio</p>
+          </div>
+        </div>
+        <div class="topbar-meta">
+          <span id="revision-pill" class="pill">revision —</span>
+          <span id="save-state" class="pill quiet">ready</span>
+          <button id="export-font" type="button">Export TTF</button>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <aside class="panel gallery" aria-label="Glyphs">
+          <div class="panel-head">
+            <h2>Glyphs</h2>
+            <button id="new-glyph-open" type="button" title="Add a glyph">+</button>
+          </div>
+          <form id="new-glyph-form" class="new-glyph" hidden>
+            <label>Character <input id="new-glyph-char" maxlength="2" required></label>
+            <button type="submit">Add</button>
+            <button type="button" id="new-glyph-cancel">Cancel</button>
+          </form>
+          <label class="search">
+            <span class="sr-only">Filter glyphs</span>
+            <input id="glyph-filter" type="search" placeholder="Filter by name, char or gid">
+          </label>
+          <div id="glyph-list" class="glyph-list" role="listbox" aria-label="Glyph list"></div>
+          <p id="glyph-count" class="muted"></p>
+        </aside>
+
+        <section class="stage">
+          <div class="stage-toolbar">
+            <div class="tool-group" role="group" aria-label="Drawing tool">
+              <button id="tool-select" class="tool active" type="button" data-tool="select">Select</button>
+              <button id="tool-pen" class="tool" type="button" data-tool="pen">Pen</button>
+            </div>
+            <div class="glyph-meta">
+              <span id="glyph-title" class="glyph-title">.notdef</span>
+              <span id="glyph-subtitle" class="muted"></span>
+            </div>
+            <div class="metric-inputs">
+              <label>Advance <input id="advance-input" type="number" min="0" max="65535" step="1"></label>
+              <label>LSB <input id="lsb-input" type="number" min="-32768" max="32767" step="1"></label>
+              <button id="apply-metrics-glyph" type="button">Apply</button>
+            </div>
+            <button id="reset-glyph" type="button">Reset</button>
+          </div>
+
+          <div class="canvas-wrap" id="canvas-wrap">
+            <canvas id="glyph-canvas" aria-label="Glyph outline editor"></canvas>
+            <div id="pen-hint" class="canvas-hint" hidden>
+              Pen: click to add a line, drag for a bezier curve, click the first point to close.
+            </div>
+          </div>
+
+          <div class="specimen panel">
+            <div class="specimen-head">
+              <h2>Specimen</h2>
+              <div class="specimen-controls">
+                <label>Size <input id="specimen-size" type="number" min="6" max="256" value="42"></label>
+                <label>Width <input id="specimen-width" type="number" min="120" max="1400" value="760"></label>
+                <label>Leading <input id="specimen-leading" type="number" min="0.6" max="3" step="0.05" value="1.2"></label>
+                <label>Align
+                  <select id="specimen-align">
+                    <option value="left">left</option>
+                    <option value="center">center</option>
+                    <option value="right">right</option>
+                    <option value="justify">justify</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+            <textarea id="specimen-text" rows="2" spellcheck="false">Glyph Studio shapes type with its own GSUB and GPOS engine. fi fl AV To</textarea>
+            <div class="feature-row" id="feature-row" aria-label="OpenType features"></div>
+            <div class="specimen-canvas-wrap">
+              <canvas id="specimen-canvas" aria-label="Shaped specimen"></canvas>
+            </div>
+          </div>
+        </section>
+
+        <aside class="panel inspector" aria-label="Inspector">
+          <details open>
+            <summary>Font metrics</summary>
+            <div class="metric-grid">
+              <label>Units/em <input id="metric-upm" type="number" min="16" max="16384"></label>
+              <label>Ascender <input id="metric-ascender" type="number"></label>
+              <label>Descender <input id="metric-descender" type="number"></label>
+              <label>Line gap <input id="metric-linegap" type="number"></label>
+              <label>x-height <input id="metric-xheight" type="number"></label>
+              <label>Cap height <input id="metric-capheight" type="number"></label>
+            </div>
+            <button id="apply-font-metrics" type="button">Apply metrics</button>
+          </details>
+
+          <details open>
+            <summary>Variable axes</summary>
+            <div id="axis-list" class="axis-list"></div>
+            <div id="instance-list" class="instance-list"></div>
+          </details>
+
+          <details open>
+            <summary>Points</summary>
+            <label>Point <select id="point-select"></select></label>
+            <div class="point-controls">
+              <label>X <input id="point-x" type="number" step="1"></label>
+              <label>Y <input id="point-y" type="number" step="1"></label>
+              <button id="apply-point" type="button">Move</button>
+            </div>
+            <p class="muted small">On-curve points are circles, bezier handles are squares. Drag on the canvas or move a point numerically.</p>
+          </details>
+
+          <details open>
+            <summary>Shaping inspector</summary>
+            <div id="shaping-summary" class="shaping-summary"></div>
+            <div class="table-wrap">
+              <table id="shaping-table">
+                <thead>
+                  <tr><th>#</th><th>gid</th><th>glyph</th><th>cluster</th><th>advance</th><th>x</th></tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </details>
+        </aside>
+      </main>
+      <div id="toast" class="toast" role="status" hidden></div>
+    </div>
     <noscript>Glyph Studio needs JavaScript.</noscript>
     <script src="/app.js?token=__GLYPH_TOKEN__"></script>
   </body>
