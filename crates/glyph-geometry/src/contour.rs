@@ -465,6 +465,18 @@ impl Contour {
             }
             previous = segment.to();
         }
+        // A closed contour is implicitly closed by the rasterizer. If the last
+        // generated on-curve point duplicates the start, omit it so that
+        // `from_font_points` and `to_font_points` form an exact round trip for
+        // the canonical TrueType representation.
+        if self.closed
+            && points.len() > 1
+            && points
+                .last()
+                .is_some_and(|point| point.on_curve && point.point.approx_eq(self.start, 1e-9))
+        {
+            points.pop();
+        }
         Ok(points)
     }
 
@@ -521,8 +533,6 @@ impl Contour {
         }
         if let Some(control) = pending_control {
             contour.quad_to(control, start);
-        } else if contour.end_point() != start {
-            contour.line_to(start);
         }
         if contour.segments.is_empty() {
             return Err(GeometryError::Degenerate("contour has a single point"));
@@ -767,6 +777,32 @@ mod tests {
         let rebuilt = Contour::from_font_points(&points).expect("rebuild");
         assert_eq!(contour.signed_area().signum(), rebuilt.signed_area().signum());
         assert!((contour.signed_area() - rebuilt.signed_area()).abs() < 1e-6);
+    }
+
+    #[test]
+    fn font_point_stream_round_trips_exactly() {
+        let streams = [
+            vec![
+                FontPoint::on(Point::new(0.0, 0.0)),
+                FontPoint::on(Point::new(100.0, 0.0)),
+                FontPoint::on(Point::new(100.0, 100.0)),
+            ],
+            vec![
+                FontPoint::on(Point::new(0.0, 0.0)),
+                FontPoint::off(Point::new(50.0, 100.0)),
+            ],
+            vec![
+                FontPoint::on(Point::new(0.0, 0.0)),
+                FontPoint::off(Point::new(50.0, 80.0)),
+                FontPoint::on(Point::new(100.0, 0.0)),
+                FontPoint::off(Point::new(50.0, -80.0)),
+            ],
+        ];
+        for stream in streams {
+            let contour = Contour::from_font_points(&stream).expect("contour");
+            let rebuilt = contour.to_font_points(0.1, 1000).expect("points");
+            assert_eq!(stream, rebuilt);
+        }
     }
 
     #[test]
