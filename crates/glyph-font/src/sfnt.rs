@@ -453,6 +453,16 @@ mod tests {
     }
 
     #[test]
+    fn checksum_verification_detects_payload_corruption() {
+        let bytes = write_sfnt(FLAVOR_TRUETYPE, &sample_tables()).expect("write");
+        let mut parsed = SfntFile::parse(&bytes).expect("parse");
+        parsed.verify_checksums().expect("valid checksums");
+        let middle = parsed.tables.get_mut(&tag(b"maxp")).expect("maxp");
+        middle[0] ^= 0xff;
+        assert!(parsed.verify_checksums().is_err());
+    }
+
+    #[test]
     fn table_offsets_are_aligned_after_writing() {
         let bytes = write_sfnt(FLAVOR_TRUETYPE, &sample_tables()).expect("write");
         let parsed = SfntFile::parse(&bytes).expect("parse");
