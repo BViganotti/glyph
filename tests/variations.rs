@@ -17,7 +17,9 @@ fn fixture_advance_interpolates_linearly() {
     assert_eq!(font.instance_advance(a, &[(*b"wght", 100.0)]), 600);
     assert_eq!(font.instance_advance(a, &[(*b"wght", 650.0)]), 625);
     assert_eq!(font.instance_advance(a, &[(*b"wght", 900.0)]), 650);
-    let midpoint = font.instance_outline(a, &[(*b"wght", 650.0)]).expect("outline");
+    let midpoint = font
+        .instance_outline(a, &[(*b"wght", 650.0)])
+        .expect("outline");
     let base = font.instance_outline(a, &[]).expect("base");
     let maximum = font.instance_outline(a, &[(*b"wght", 900.0)]).expect("max");
     assert_eq!(midpoint.len(), base.len());
@@ -62,14 +64,16 @@ fn demo_width_and_slant_axes_have_stable_endpoints() {
         .instance_outline(a, &[(*b"wght", 900.0)])
         .expect("bold");
     let stroke = |outline: &[glyph_geometry::Contour]| {
-        outline.iter().map(glyph_geometry::Contour::signed_area).sum::<f64>().abs()
+        outline
+            .iter()
+            .map(glyph_geometry::Contour::signed_area)
+            .sum::<f64>()
+            .abs()
     };
     assert!(stroke(&weight_light) < stroke(&weight_default));
     assert!(stroke(&weight_default) < stroke(&weight_bold));
     assert!((stroke(&weight_default) - stroke(&weight_bold)).abs() > 1.0);
-    let midpoint = font
-        .instance_outline(a, &[(*b"wght", 650.0)])
-        .expect("mid");
+    let midpoint = font.instance_outline(a, &[(*b"wght", 650.0)]).expect("mid");
     let base = font.instance_outline(a, &[]).expect("base");
     let max = font.instance_outline(a, &[(*b"wght", 900.0)]).expect("max");
     for ((mid, base), max) in midpoint.iter().zip(base.iter()).zip(max.iter()) {
@@ -88,17 +92,13 @@ fn multi_axis_deltas_are_additive() {
     let font = glyph_studio::demo::demo_font().expect("demo");
     let a = font.cmap.lookup('A').expect("A");
     let base = font.instance_advance(a, &[]);
-    let wide_delta = i32::from(font.instance_advance(a, &[(*b"wdth", 125.0)])) - i32::from(base);
+    let wide_delta =
+        i32::from(font.instance_advance(a, &[(*b"wdth", 125.0)])) - i32::from(base);
     let weight_advance = font.instance_advance(a, &[(*b"wght", 900.0)]);
     let weight_delta = i32::from(weight_advance) - i32::from(base);
-    let both = font.instance_advance(
-        a,
-        &[(*b"wdth", 125.0), (*b"wght", 900.0), (*b"slnt", 12.0)],
-    );
-    assert_eq!(
-        i32::from(both) - i32::from(base),
-        wide_delta + weight_delta
-    );
+    let both =
+        font.instance_advance(a, &[(*b"wdth", 125.0), (*b"wght", 900.0), (*b"slnt", 12.0)]);
+    assert_eq!(i32::from(both) - i32::from(base), wide_delta + weight_delta);
 }
 
 #[test]

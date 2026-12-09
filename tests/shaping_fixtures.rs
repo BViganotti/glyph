@@ -4,7 +4,7 @@
 mod support;
 
 use glyph_shape::{shape_text, ShapeOptions};
-use support::{ReferenceOptions, ReferenceGlyph};
+use support::{ReferenceGlyph, ReferenceOptions};
 
 fn production_options(reference: ReferenceOptions) -> ShapeOptions {
     let mut options = ShapeOptions::default();
@@ -45,7 +45,8 @@ fn shape_production(
     text: &str,
     reference: ReferenceOptions,
 ) -> Vec<(u16, u32, i32)> {
-    let run = shape_text(font, text, &production_options(reference)).expect("shape fixture");
+    let run =
+        shape_text(font, text, &production_options(reference)).expect("shape fixture");
     run.glyphs
         .iter()
         .map(|glyph| (glyph.glyph_id, glyph.cluster, glyph.x_advance))
@@ -56,7 +57,16 @@ fn shape_production(
 fn one_hundred_shaping_fixtures_match_the_reference() {
     let font = support::fixture_font();
     let texts = [
-        "A", "AV", "To", "fi", "fl", "fi fl", "a g", "A\u{0301}", "BAV", "Z fi \u{2014}",
+        "A",
+        "AV",
+        "To",
+        "fi",
+        "fl",
+        "fi fl",
+        "a g",
+        "A\u{0301}",
+        "BAV",
+        "Z fi \u{2014}",
     ];
     let profiles = [
         ReferenceOptions::default(),
@@ -128,23 +138,18 @@ fn assert_golden(text: &str, options: ShapeOptions, expected: &[(u16, u32, i32)]
     assert_eq!(actual, expected, "golden fixture {text:?}");
     assert_eq!(
         run.width(),
-        expected.iter().map(|(_, _, advance)| i64::from(*advance)).sum::<i64>()
+        expected
+            .iter()
+            .map(|(_, _, advance)| i64::from(*advance))
+            .sum::<i64>()
     );
 }
 
 #[test]
 fn literal_golden_fixtures() {
     assert_golden("A", ShapeOptions::default(), &[(1, 0, 600)]);
-    assert_golden(
-        "AV",
-        ShapeOptions::default(),
-        &[(1, 0, 520), (3, 1, 560)],
-    );
-    assert_golden(
-        "To",
-        ShapeOptions::default(),
-        &[(4, 0, 530), (5, 1, 520)],
-    );
+    assert_golden("AV", ShapeOptions::default(), &[(1, 0, 520), (3, 1, 560)]);
+    assert_golden("To", ShapeOptions::default(), &[(4, 0, 530), (5, 1, 520)]);
     assert_golden("fi", ShapeOptions::default(), &[(11, 0, 500)]);
     assert_golden("fl", ShapeOptions::default(), &[(12, 0, 500)]);
     assert_golden(
@@ -173,10 +178,14 @@ fn literal_golden_fixtures() {
         &[(2, 0, 520), (1, 1, 520), (3, 2, 560)],
     );
     assert_golden("Z", ShapeOptions::default(), &[(0, 0, 500)]);
-    assert_golden("fi", ShapeOptions {
-        disabled_features: vec![*b"liga"],
-        ..ShapeOptions::default()
-    }, &[(6, 0, 300), (7, 1, 270)]);
+    assert_golden(
+        "fi",
+        ShapeOptions {
+            disabled_features: vec![*b"liga"],
+            ..ShapeOptions::default()
+        },
+        &[(6, 0, 300), (7, 1, 270)],
+    );
 }
 
 #[test]

@@ -30,7 +30,8 @@ fn main() -> Result<(), Box<dyn Error>> {
     let bytes = font.to_bytes()?;
     let parsed = Font::parse(&bytes)?;
     parsed.validate()?;
-    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("examples/minimal.ttf");
+    let path =
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("examples/minimal.ttf");
     fs::write(&path, &bytes)?;
     println!(
         "wrote {} ({} bytes, {} glyphs, U+0041 -> gid {})",

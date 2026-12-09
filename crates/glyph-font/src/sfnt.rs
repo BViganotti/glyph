@@ -102,9 +102,11 @@ impl SfntFile {
         let _entry_selector = reader.u16()?;
         let _range_shift = reader.u16()?;
         let directory_end = 12usize
-            .checked_add(num_tables.checked_mul(16).ok_or(FontError::Malformed(
-                "table directory size overflow",
-            ))?)
+            .checked_add(
+                num_tables
+                    .checked_mul(16)
+                    .ok_or(FontError::Malformed("table directory size overflow"))?,
+            )
             .ok_or(FontError::Malformed("table directory size overflow"))?;
         if directory_end > data.len() {
             return Err(FontError::UnexpectedEof {
@@ -227,9 +229,14 @@ struct LayoutEntry {
 /// The `head` table's checksum adjustment field is forced to zero before
 /// checksumming, then patched with the final font adjustment. Table order is
 /// ascending tag order.
-pub fn write_sfnt(flavor: u32, tables: &BTreeMap<Tag, Vec<u8>>) -> Result<Vec<u8>, FontError> {
+pub fn write_sfnt(
+    flavor: u32,
+    tables: &BTreeMap<Tag, Vec<u8>>,
+) -> Result<Vec<u8>, FontError> {
     if flavor != FLAVOR_TRUETYPE && flavor != FLAVOR_OTTO {
-        return Err(FontError::Unsupported("can only write TrueType/OpenType SFNTs"));
+        return Err(FontError::Unsupported(
+            "can only write TrueType/OpenType SFNTs",
+        ));
     }
     if tables.is_empty() {
         return Err(FontError::Malformed("cannot write a font with no tables"));
@@ -258,11 +265,10 @@ pub fn write_sfnt(flavor: u32, tables: &BTreeMap<Tag, Vec<u8>>) -> Result<Vec<u8
         } else {
             bytes.as_slice()
         };
-        let length = u32::try_from(bytes.len())
-            .map_err(|_| FontError::LimitExceeded {
-                what: "table length",
-                limit: u32::MAX as usize,
-            })?;
+        let length = u32::try_from(bytes.len()).map_err(|_| FontError::LimitExceeded {
+            what: "table length",
+            limit: u32::MAX as usize,
+        })?;
         let start = u32::try_from(offset).map_err(|_| FontError::LimitExceeded {
             what: "font size",
             limit: u32::MAX as usize,

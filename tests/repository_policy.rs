@@ -59,9 +59,18 @@ fn rust_manifests_use_only_workspace_dependencies() {
 fn browser_assets_do_not_load_external_resources() {
     for asset in ["assets/index.html", "assets/app.js", "assets/style.css"] {
         let text = read(&root().join(asset));
-        assert!(!text.contains("src=\"http"), "{asset} loads a remote script");
-        assert!(!text.contains("href=\"http"), "{asset} loads a remote stylesheet");
-        assert!(!text.contains("fetch(\"http"), "{asset} fetches a remote URL");
+        assert!(
+            !text.contains("src=\"http"),
+            "{asset} loads a remote script"
+        );
+        assert!(
+            !text.contains("href=\"http"),
+            "{asset} loads a remote stylesheet"
+        );
+        assert!(
+            !text.contains("fetch(\"http"),
+            "{asset} fetches a remote URL"
+        );
         assert!(!text.contains("cdn."), "{asset} references a CDN");
     }
 }
@@ -74,7 +83,10 @@ fn no_external_font_or_binary_assets_are_checked_in() {
         for entry in fs::read_dir(&directory).expect("read dir") {
             let entry = entry.expect("entry");
             let path = entry.path();
-            if path.file_name().is_some_and(|name| name == ".git" || name == "target") {
+            if path
+                .file_name()
+                .is_some_and(|name| name == ".git" || name == "target")
+            {
                 continue;
             }
             if path.is_dir() {
@@ -86,10 +98,7 @@ fn no_external_font_or_binary_assets_are_checked_in() {
                 .and_then(|value| value.to_str())
                 .unwrap_or("")
                 .to_ascii_lowercase();
-            if matches!(
-                extension.as_str(),
-                "otf" | "woff" | "woff2" | "ttc" | "eot"
-            ) {
+            if matches!(extension.as_str(), "otf" | "woff" | "woff2" | "ttc" | "eot") {
                 checked.push(path);
             }
         }

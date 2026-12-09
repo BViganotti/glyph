@@ -9,7 +9,9 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use crate::binary::{Reader, Writer};
-use crate::error::{FontError, MAX_LAYOUT_RECORDS, MAX_LOOKUPS, MAX_CLASS_RANGES, MAX_GLYPHS};
+use crate::error::{
+    FontError, MAX_CLASS_RANGES, MAX_GLYPHS, MAX_LAYOUT_RECORDS, MAX_LOOKUPS,
+};
 use crate::sfnt::Tag;
 
 pub const LOOKUP_FLAG_RIGHT_TO_LEFT: u16 = 0x0001;
@@ -255,7 +257,9 @@ impl LookupKind {
             LookupKind::Ligature { coverage, sets } => {
                 validate_coverage(coverage, glyph_count)?;
                 if coverage.len() != sets.len() {
-                    return Err(FontError::Malformed("GSUB ligature coverage length mismatch"));
+                    return Err(FontError::Malformed(
+                        "GSUB ligature coverage length mismatch",
+                    ));
                 }
                 for (index, set) in sets.iter().enumerate() {
                     if set.is_empty() {
@@ -288,7 +292,9 @@ impl LookupKind {
             LookupKind::SinglePos { coverage, values } => {
                 validate_coverage(coverage, glyph_count)?;
                 if coverage.len() != values.len() {
-                    return Err(FontError::Malformed("GPOS single coverage length mismatch"));
+                    return Err(FontError::Malformed(
+                        "GPOS single coverage length mismatch",
+                    ));
                 }
             }
             LookupKind::Pair { coverage, pairs } => {
@@ -324,11 +330,15 @@ impl LookupKind {
                 let class1_count = class1.class_count() as usize;
                 let class2_count = class2.class_count() as usize;
                 if values.len() < class1_count {
-                    return Err(FontError::Malformed("GPOS class pair matrix is too short"));
+                    return Err(FontError::Malformed(
+                        "GPOS class pair matrix is too short",
+                    ));
                 }
                 for row in values {
                     if row.len() < class2_count {
-                        return Err(FontError::Malformed("GPOS class pair row is too short"));
+                        return Err(FontError::Malformed(
+                            "GPOS class pair row is too short",
+                        ));
                     }
                 }
             }
@@ -336,14 +346,10 @@ impl LookupKind {
                 validate_coverage(&mark_base.mark_coverage, glyph_count)?;
                 validate_coverage(&mark_base.base_coverage, glyph_count)?;
                 if mark_base.mark_coverage.len() != mark_base.marks.len() {
-                    return Err(FontError::Malformed(
-                        "GPOS mark coverage length mismatch",
-                    ));
+                    return Err(FontError::Malformed("GPOS mark coverage length mismatch"));
                 }
                 if mark_base.base_coverage.len() != mark_base.bases.len() {
-                    return Err(FontError::Malformed(
-                        "GPOS base coverage length mismatch",
-                    ));
+                    return Err(FontError::Malformed("GPOS base coverage length mismatch"));
                 }
                 let classes = mark_base.class_count();
                 for mark in &mark_base.marks {
@@ -491,7 +497,11 @@ impl Layout {
     /// Features referenced by the selected script/language, falling back to the
     /// default language system and then to all features with the given tags.
     #[must_use]
-    pub fn lang_sys(&self, script_tag: Option<Tag>, language_tag: Option<Tag>) -> Option<&LangSys> {
+    pub fn lang_sys(
+        &self,
+        script_tag: Option<Tag>,
+        language_tag: Option<Tag>,
+    ) -> Option<&LangSys> {
         let script = script_tag
             .and_then(|tag| self.scripts.iter().find(|script| script.tag == tag))
             .or_else(|| self.scripts.iter().find(|script| script.tag == *b"DFLT"))
@@ -505,21 +515,17 @@ impl Layout {
                 return Some(&language.lang_sys);
             }
         }
-        script.default_lang.as_ref().or_else(|| {
-            script
-                .languages
-                .first()
-                .map(|language| &language.lang_sys)
-        })
+        script
+            .default_lang
+            .as_ref()
+            .or_else(|| script.languages.first().map(|language| &language.lang_sys))
     }
 }
 
 fn validate_lang_sys(lang_sys: &LangSys, feature_count: usize) -> Result<(), FontError> {
     if let Some(required) = lang_sys.required_feature {
         if required as usize >= feature_count {
-            return Err(FontError::Malformed(
-                "required feature index out of range",
-            ));
+            return Err(FontError::Malformed("required feature index out of range"));
         }
     }
     if lang_sys.features.len() > MAX_LAYOUT_RECORDS {
@@ -721,7 +727,9 @@ pub fn parse_class_def(bytes: &[u8], offset: u16) -> Result<ClassDef, FontError>
         return Ok(ClassDef::default());
     }
     if offset >= bytes.len() {
-        return Err(FontError::Malformed("class definition offset outside subtable"));
+        return Err(FontError::Malformed(
+            "class definition offset outside subtable",
+        ));
     }
     let mut reader = Reader::new(&bytes[offset..]);
     let format = reader.u16()?;
@@ -768,7 +776,9 @@ pub fn parse_class_def(bytes: &[u8], offset: u16) -> Result<ClassDef, FontError>
                 }
                 if let Some(previous_end) = previous_end {
                     if start <= previous_end {
-                        return Err(FontError::Malformed("class definition ranges overlap"));
+                        return Err(FontError::Malformed(
+                            "class definition ranges overlap",
+                        ));
                     }
                 }
                 previous_end = Some(end);
@@ -844,18 +854,21 @@ pub fn assemble_layout(
     let lookup_offset = feature_offset
         .checked_add(feature_bytes.len())
         .ok_or(FontError::Malformed("GSUB/GPOS offset overflow"))?;
-    let script_offset = u16::try_from(script_offset).map_err(|_| FontError::LimitExceeded {
-        what: "layout script list offset",
-        limit: u16::MAX as usize,
-    })?;
-    let feature_offset = u16::try_from(feature_offset).map_err(|_| FontError::LimitExceeded {
-        what: "layout feature list offset",
-        limit: u16::MAX as usize,
-    })?;
-    let lookup_offset = u16::try_from(lookup_offset).map_err(|_| FontError::LimitExceeded {
-        what: "layout lookup list offset",
-        limit: u16::MAX as usize,
-    })?;
+    let script_offset =
+        u16::try_from(script_offset).map_err(|_| FontError::LimitExceeded {
+            what: "layout script list offset",
+            limit: u16::MAX as usize,
+        })?;
+    let feature_offset =
+        u16::try_from(feature_offset).map_err(|_| FontError::LimitExceeded {
+            what: "layout feature list offset",
+            limit: u16::MAX as usize,
+        })?;
+    let lookup_offset =
+        u16::try_from(lookup_offset).map_err(|_| FontError::LimitExceeded {
+            what: "layout lookup list offset",
+            limit: u16::MAX as usize,
+        })?;
     let mut writer = Writer::with_capacity(lookup_offset as usize + lookup_list.len());
     writer.u32(0x0001_0000);
     writer.u16(script_offset);
@@ -1072,7 +1085,9 @@ pub fn parse_script_list(bytes: &[u8]) -> Result<Vec<ScriptRecord>, FontError> {
 
 fn parse_lang_sys(bytes: &[u8], offset: usize) -> Result<LangSys, FontError> {
     if offset == 0 || offset >= bytes.len() {
-        return Err(FontError::Malformed("language system offset outside script"));
+        return Err(FontError::Malformed(
+            "language system offset outside script",
+        ));
     }
     let mut reader = Reader::new(&bytes[offset..]);
     let _lookup_order_offset = reader.u16()?;
@@ -1238,7 +1253,9 @@ pub fn parse_lookup_records(bytes: &[u8]) -> Result<Vec<RawLookup>, FontError> {
         };
         let header_size = if mark_filtering_set.is_some() { 10 } else { 8 };
         if subtable_offset < header_size || subtable_offset >= lookup_bytes.len() {
-            return Err(FontError::Malformed("lookup subtable offset outside lookup"));
+            return Err(FontError::Malformed(
+                "lookup subtable offset outside lookup",
+            ));
         }
         lookups.push(RawLookup {
             lookup_type,
@@ -1289,7 +1306,10 @@ mod tests {
         let layout = sample_layout();
         let scripts = write_script_list(&layout.scripts).expect("scripts");
         let features = write_feature_list(&layout.features).expect("features");
-        assert_eq!(parse_script_list(&scripts).expect("parse scripts"), layout.scripts);
+        assert_eq!(
+            parse_script_list(&scripts).expect("parse scripts"),
+            layout.scripts
+        );
         assert_eq!(
             parse_feature_list(&features).expect("parse features"),
             layout.features
@@ -1298,11 +1318,7 @@ mod tests {
 
     #[test]
     fn coverage_round_trip() {
-        for coverage in [
-            vec![],
-            vec![1],
-            vec![1, 3, 5, 9],
-        ] {
+        for coverage in [vec![], vec![1], vec![1, 3, 5, 9]] {
             let bytes = write_coverage(&coverage).expect("write");
             // Offset 0 is reserved, so wrap the coverage in a two-byte header.
             let mut subtable = Writer::new();
@@ -1366,7 +1382,11 @@ mod tests {
         layout.features[0].lookups.push(9);
         assert!(layout.validate(10).is_err());
         layout.features[0].lookups.clear();
-        layout.scripts[0].default_lang.as_mut().expect("lang").features = vec![9];
+        layout.scripts[0]
+            .default_lang
+            .as_mut()
+            .expect("lang")
+            .features = vec![9];
         assert!(layout.validate(10).is_err());
     }
 
@@ -1383,13 +1403,8 @@ mod tests {
 
     #[test]
     fn mark_filtering_set_round_trip() {
-        let lookup = build_lookup(
-            4,
-            LOOKUP_FLAG_USE_MARK_FILTERING_SET,
-            Some(3),
-            &[0, 1],
-        )
-        .expect("lookup");
+        let lookup = build_lookup(4, LOOKUP_FLAG_USE_MARK_FILTERING_SET, Some(3), &[0, 1])
+            .expect("lookup");
         let list = build_lookup_list(&[lookup]).expect("list");
         let parsed = parse_lookup_records(&list).expect("parse");
         assert_eq!(parsed[0].mark_filtering_set, Some(3));

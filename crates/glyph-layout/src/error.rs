@@ -19,12 +19,18 @@ pub enum LayoutError {
 impl fmt::Display for LayoutError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            LayoutError::InvalidWidth => write!(f, "layout width must be finite and positive"),
-            LayoutError::InvalidFontSize => write!(f, "font size must be between 0.5 and 4096"),
+            LayoutError::InvalidWidth => {
+                write!(f, "layout width must be finite and positive")
+            }
+            LayoutError::InvalidFontSize => {
+                write!(f, "font size must be between 0.5 and 4096")
+            }
             LayoutError::InvalidLineHeight => {
                 write!(f, "line height factor must be between 0.5 and 5")
             }
-            LayoutError::InvalidMeasure => write!(f, "text measurement returned an invalid width"),
+            LayoutError::InvalidMeasure => {
+                write!(f, "text measurement returned an invalid width")
+            }
             LayoutError::TooManyLines { limit } => {
                 write!(f, "layout exceeds the limit of {limit} lines")
             }

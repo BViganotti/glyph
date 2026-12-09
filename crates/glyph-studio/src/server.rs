@@ -141,7 +141,9 @@ impl Studio {
                     }
                 });
             if spawn.is_err() {
-                failure_state.active_connections.fetch_sub(1, Ordering::SeqCst);
+                failure_state
+                    .active_connections
+                    .fetch_sub(1, Ordering::SeqCst);
             }
         }
         Ok(())
@@ -164,12 +166,15 @@ fn handle_connection(mut stream: TcpStream, state: &Arc<AppState>) -> io::Result
         Ok(request) => request,
         Err(error) => {
             let status = match error {
-                crate::http::HttpError::HeaderTooLarge => (431, "Request Header Fields Too Large"),
+                crate::http::HttpError::HeaderTooLarge => {
+                    (431, "Request Header Fields Too Large")
+                }
                 crate::http::HttpError::BodyTooLarge => (413, "Payload Too Large"),
                 crate::http::HttpError::UnsupportedMethod => (405, "Method Not Allowed"),
                 _ => (400, "Bad Request"),
             };
-            return Response::error(status.0, status.1, &error.to_string()).write_to(&mut stream);
+            return Response::error(status.0, status.1, &error.to_string())
+                .write_to(&mut stream);
         }
     };
     dispatch(request, state, &mut stream)
@@ -185,10 +190,12 @@ fn dispatch(
             .write_to(stream);
     }
     if request.path == "/favicon.ico" && request.method == crate::http::Method::Get {
-        return Response::new(204, "No Content", "image/svg+xml", Vec::new()).write_to(stream);
+        return Response::new(204, "No Content", "image/svg+xml", Vec::new())
+            .write_to(stream);
     }
     if !authorized(&request, &state.token) {
-        return Response::error(401, "Unauthorized", "missing or invalid token").write_to(stream);
+        return Response::error(401, "Unauthorized", "missing or invalid token")
+            .write_to(stream);
     }
     let method = request.method;
     match (method, request.path.as_str()) {
@@ -219,7 +226,10 @@ fn dispatch(
             Response::json(200, "OK", &value).write_to(stream)
         }
         (crate::http::Method::Get, "/api/glyph") => {
-            let gid = match request.query_param("gid").and_then(|gid| gid.parse::<u16>().ok()) {
+            let gid = match request
+                .query_param("gid")
+                .and_then(|gid| gid.parse::<u16>().ok())
+            {
                 Some(gid) => gid,
                 None => {
                     return Response::error(400, "Bad Request", "gid is required")
@@ -232,20 +242,17 @@ fn dispatch(
             }
         }
         (crate::http::Method::Get, "/api/export.ttf")
-        | (crate::http::Method::Get, "/api/export") => {
-            match state.project().export() {
-                Ok(bytes) => {
-                    let mut response =
-                        Response::new(200, "OK", "font/ttf", bytes);
-                    response.extra_headers.push((
-                        "Content-Disposition".into(),
-                        "attachment; filename=\"GlyphSans.ttf\"".into(),
-                    ));
-                    response.write_to(stream)
-                }
-                Err(error) => api_error(error).write_to(stream),
+        | (crate::http::Method::Get, "/api/export") => match state.project().export() {
+            Ok(bytes) => {
+                let mut response = Response::new(200, "OK", "font/ttf", bytes);
+                response.extra_headers.push((
+                    "Content-Disposition".into(),
+                    "attachment; filename=\"GlyphSans.ttf\"".into(),
+                ));
+                response.write_to(stream)
             }
-        }
+            Err(error) => api_error(error).write_to(stream),
+        },
         (crate::http::Method::Get, "/api/events") => handle_events(stream, state),
         (crate::http::Method::Post, path) => handle_post(&request, path, state, stream),
         _ => {
@@ -265,7 +272,8 @@ fn handle_post(
     stream: &mut TcpStream,
 ) -> io::Result<()> {
     if !origin_allowed(request, state.port) {
-        return Response::error(403, "Forbidden", "cross-origin request rejected").write_to(stream);
+        return Response::error(403, "Forbidden", "cross-origin request rejected")
+            .write_to(stream);
     }
     if request.content_type() != Some("application/json") {
         return Response::error(415, "Unsupported Media Type", "expected application/json")
@@ -386,8 +394,12 @@ fn handle_events(stream: &mut TcpStream, state: &Arc<AppState>) -> io::Result<()
             .lock()
             .unwrap_or_else(|poisoned| poisoned.into_inner());
         if subscribers.len() >= MAX_SUBSCRIBERS {
-            return Response::error(503, "Service Unavailable", "too many event subscribers")
-                .write_to(stream);
+            return Response::error(
+                503,
+                "Service Unavailable",
+                "too many event subscribers",
+            )
+            .write_to(stream);
         }
         subscribers.push((id, sender));
     }
@@ -407,12 +419,14 @@ fn handle_events(stream: &mut TcpStream, state: &Arc<AppState>) -> io::Result<()
     loop {
         match receiver.recv_timeout(Duration::from_secs(15)) {
             Ok(payload) => {
-                if stream.write_all(payload.as_bytes()).is_err() || stream.flush().is_err() {
+                if stream.write_all(payload.as_bytes()).is_err() || stream.flush().is_err()
+                {
                     break;
                 }
             }
             Err(mpsc::RecvTimeoutError::Timeout) => {
-                if stream.write_all(b": keepalive\n\n").is_err() || stream.flush().is_err() {
+                if stream.write_all(b": keepalive\n\n").is_err() || stream.flush().is_err()
+                {
                     break;
                 }
             }

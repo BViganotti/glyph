@@ -35,13 +35,27 @@ pub const MAX_GLYPH_TUPLES: usize = 4_096;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum FontError {
-    UnexpectedEof { offset: usize, needed: usize, available: usize },
+    UnexpectedEof {
+        offset: usize,
+        needed: usize,
+        available: usize,
+    },
     Malformed(&'static str),
     Unsupported(&'static str),
-    LimitExceeded { what: &'static str, limit: usize },
-    DuplicateTable { tag: [u8; 4] },
-    MissingTable { tag: [u8; 4] },
-    InvalidValue { what: &'static str, value: i64 },
+    LimitExceeded {
+        what: &'static str,
+        limit: usize,
+    },
+    DuplicateTable {
+        tag: [u8; 4],
+    },
+    MissingTable {
+        tag: [u8; 4],
+    },
+    InvalidValue {
+        what: &'static str,
+        value: i64,
+    },
     Geometry(glyph_geometry::GeometryError),
 }
 

@@ -76,7 +76,9 @@ impl Kerning {
             let length = reader.u16()? as usize;
             let coverage = reader.u16()?;
             if coverage & 0x0001 == 0 {
-                return Err(FontError::Unsupported("vertical or cross-stream kern subtable"));
+                return Err(FontError::Unsupported(
+                    "vertical or cross-stream kern subtable",
+                ));
             }
             let format = coverage >> 8;
             if format != 0 {
@@ -114,7 +116,9 @@ impl Kerning {
                 kerning.pairs.insert((left, right), value);
             }
             if reader.position() > end {
-                return Err(FontError::Malformed("kern pair data exceeds subtable length"));
+                return Err(FontError::Malformed(
+                    "kern pair data exceeds subtable length",
+                ));
             }
             reader.seek(end)?;
         }

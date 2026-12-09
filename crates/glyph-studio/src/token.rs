@@ -20,7 +20,8 @@ pub fn random_token() -> String {
         .unwrap_or(0x9e37_79b9_7f4a_7c15);
     let pid = u64::from(std::process::id());
     let address = &bytes as *const _ as usize as u64;
-    let mut state = now ^ pid.rotate_left(17) ^ address.rotate_left(31) ^ 0x2545_f491_4f6c_dd1d;
+    let mut state =
+        now ^ pid.rotate_left(17) ^ address.rotate_left(31) ^ 0x2545_f491_4f6c_dd1d;
     for chunk in bytes.chunks_mut(8) {
         state ^= state >> 12;
         state ^= state << 25;

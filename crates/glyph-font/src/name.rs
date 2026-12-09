@@ -82,7 +82,9 @@ impl NameTable {
         }
         let string_offset = reader.u16()? as usize;
         if string_offset > bytes.len() {
-            return Err(FontError::Malformed("name string storage offset outside table"));
+            return Err(FontError::Malformed(
+                "name string storage offset outside table",
+            ));
         }
         struct RawRecord {
             platform: u16,
@@ -134,7 +136,8 @@ impl NameTable {
                 continue;
             }
             let raw = &bytes[start..end];
-            let (score, decoded) = decode_name(record.platform, record.encoding, record.language, raw)?;
+            let (score, decoded) =
+                decode_name(record.platform, record.encoding, record.language, raw)?;
             let replace = chosen
                 .get(&record.name_id)
                 .is_none_or(|(best_score, _)| score > *best_score);
@@ -159,17 +162,19 @@ impl NameTable {
                 .len()
                 .checked_mul(2)
                 .ok_or(FontError::Malformed("name string overflow"))?;
-            let length_u16 = u16::try_from(byte_length).map_err(|_| FontError::LimitExceeded {
-                what: "name string bytes",
-                limit: u16::MAX as usize,
-            })?;
+            let length_u16 =
+                u16::try_from(byte_length).map_err(|_| FontError::LimitExceeded {
+                    what: "name string bytes",
+                    limit: u16::MAX as usize,
+                })?;
             encoded.push((*name_id, utf16, length_u16));
         }
         let string_offset = 6 + count * 12;
-        let string_offset_u16 = u16::try_from(string_offset).map_err(|_| FontError::LimitExceeded {
-            what: "name storage offset",
-            limit: u16::MAX as usize,
-        })?;
+        let string_offset_u16 =
+            u16::try_from(string_offset).map_err(|_| FontError::LimitExceeded {
+                what: "name storage offset",
+                limit: u16::MAX as usize,
+            })?;
         let mut writer = Writer::with_capacity(string_offset + count * 32);
         writer.u16(0); // format 0
         writer.u16(count as u16);
@@ -230,7 +235,11 @@ fn decode_utf16_be(raw: &[u8]) -> Result<String, FontError> {
     for decoded in char::decode_utf16(units) {
         match decoded {
             Ok(ch) => output.push(ch),
-            Err(_) => return Err(FontError::Malformed("UTF-16 name has an unpaired surrogate")),
+            Err(_) => {
+                return Err(FontError::Malformed(
+                    "UTF-16 name has an unpaired surrogate",
+                ))
+            }
         }
     }
     Ok(output)
@@ -261,7 +270,6 @@ mod tests {
         assert_eq!(parsed, names);
         assert_eq!(parsed.family(), "Glyph Sans");
     }
-
 
     #[test]
     fn format_1_language_tag_section_is_skipped_safely() {

@@ -43,7 +43,9 @@ fn apply_lookup(
                     index += 1;
                     continue;
                 }
-                if let Some(position) = coverage_index(coverage, buffer.glyphs[index].glyph_id) {
+                if let Some(position) =
+                    coverage_index(coverage, buffer.glyphs[index].glyph_id)
+                {
                     if let Some(substitute) = substitutes.get(position) {
                         if font.glyph(*substitute).is_some() {
                             buffer.substitute(index, *substitute)?;
@@ -68,7 +70,9 @@ fn apply_lookup(
                     index += 1;
                     continue;
                 }
-                if let Some(position) = coverage_index(coverage, buffer.glyphs[index].glyph_id) {
+                if let Some(position) =
+                    coverage_index(coverage, buffer.glyphs[index].glyph_id)
+                {
                     if let Some(set) = alternates.get(position) {
                         if let Some(substitute) = set.get(alternate_value as usize) {
                             if font.glyph(*substitute).is_some() {
@@ -103,13 +107,9 @@ fn apply_lookup(
                     continue;
                 };
                 for ligature in set {
-                    if let Some(positions) = match_ligature(
-                        font,
-                        buffer,
-                        lookup,
-                        index,
-                        &ligature.components,
-                    ) {
+                    if let Some(positions) =
+                        match_ligature(font, buffer, lookup, index, &ligature.components)
+                    {
                         if font.glyph(ligature.glyph).is_none() {
                             continue;
                         }
@@ -223,9 +223,20 @@ mod tests {
             0,
         ));
         let mut buf = buffer(&[1, 2, 3]);
-        apply_gsub(&font, &mut buf, &[LookupRun { lookup: 0, alternate: 0 }]).expect("gsub");
+        apply_gsub(
+            &font,
+            &mut buf,
+            &[LookupRun {
+                lookup: 0,
+                alternate: 0,
+            }],
+        )
+        .expect("gsub");
         assert_eq!(
-            buf.glyphs.iter().map(|glyph| glyph.glyph_id).collect::<Vec<_>>(),
+            buf.glyphs
+                .iter()
+                .map(|glyph| glyph.glyph_id)
+                .collect::<Vec<_>>(),
             [10, 11, 3]
         );
     }
@@ -241,10 +252,26 @@ mod tests {
             0,
         ));
         let mut buf = buffer(&[1]);
-        apply_gsub(&font, &mut buf, &[LookupRun { lookup: 0, alternate: 2 }]).expect("gsub");
+        apply_gsub(
+            &font,
+            &mut buf,
+            &[LookupRun {
+                lookup: 0,
+                alternate: 2,
+            }],
+        )
+        .expect("gsub");
         assert_eq!(buf.glyphs[0].glyph_id, 12);
         let mut buf = buffer(&[1]);
-        apply_gsub(&font, &mut buf, &[LookupRun { lookup: 0, alternate: 99 }]).expect("gsub");
+        apply_gsub(
+            &font,
+            &mut buf,
+            &[LookupRun {
+                lookup: 0,
+                alternate: 99,
+            }],
+        )
+        .expect("gsub");
         assert_eq!(buf.glyphs[0].glyph_id, 1);
     }
 
@@ -262,7 +289,15 @@ mod tests {
             glyph_font::LOOKUP_FLAG_IGNORE_MARKS,
         ));
         let mut buf = buffer(&[1, 8, 2]);
-        apply_gsub(&font, &mut buf, &[LookupRun { lookup: 0, alternate: 0 }]).expect("gsub");
+        apply_gsub(
+            &font,
+            &mut buf,
+            &[LookupRun {
+                lookup: 0,
+                alternate: 0,
+            }],
+        )
+        .expect("gsub");
         assert_eq!(buf.glyphs.len(), 2);
         assert_eq!(buf.glyphs[0].glyph_id, 10);
         assert_eq!(buf.glyphs[0].cluster, 0);
@@ -284,9 +319,20 @@ mod tests {
             0,
         ));
         let mut buf = buffer(&[1, 8, 2]);
-        apply_gsub(&font, &mut buf, &[LookupRun { lookup: 0, alternate: 0 }]).expect("gsub");
+        apply_gsub(
+            &font,
+            &mut buf,
+            &[LookupRun {
+                lookup: 0,
+                alternate: 0,
+            }],
+        )
+        .expect("gsub");
         assert_eq!(
-            buf.glyphs.iter().map(|glyph| glyph.glyph_id).collect::<Vec<_>>(),
+            buf.glyphs
+                .iter()
+                .map(|glyph| glyph.glyph_id)
+                .collect::<Vec<_>>(),
             [1, 8, 2]
         );
     }
@@ -305,13 +351,23 @@ mod tests {
             0,
         ));
         let mut buf = buffer(&[1, 2, 1, 2]);
-        apply_gsub(&font, &mut buf, &[LookupRun { lookup: 0, alternate: 0 }]).expect("gsub");
+        apply_gsub(
+            &font,
+            &mut buf,
+            &[LookupRun {
+                lookup: 0,
+                alternate: 0,
+            }],
+        )
+        .expect("gsub");
         assert_eq!(
-            buf.glyphs.iter().map(|glyph| glyph.glyph_id).collect::<Vec<_>>(),
+            buf.glyphs
+                .iter()
+                .map(|glyph| glyph.glyph_id)
+                .collect::<Vec<_>>(),
             [10, 10]
         );
     }
-
 
     #[test]
     fn mark_filtering_sets_and_attachment_types_skip_selected_marks() {
@@ -330,21 +386,63 @@ mod tests {
         font.gdef.mark_glyph_sets = vec![vec![8]];
         font.gsub.lookups[0].mark_filtering_set = Some(0);
         let mut buf = buffer(&[1, 9, 2]);
-        apply_gsub(&font, &mut buf, &[LookupRun { lookup: 0, alternate: 0 }]).expect("gsub");
-        assert_eq!(buf.glyphs[0].glyph_id, 10, "mark 9 is outside the set and must be skipped");
+        apply_gsub(
+            &font,
+            &mut buf,
+            &[LookupRun {
+                lookup: 0,
+                alternate: 0,
+            }],
+        )
+        .expect("gsub");
+        assert_eq!(
+            buf.glyphs[0].glyph_id, 10,
+            "mark 9 is outside the set and must be skipped"
+        );
         let mut buf = buffer(&[1, 8, 2]);
-        apply_gsub(&font, &mut buf, &[LookupRun { lookup: 0, alternate: 0 }]).expect("gsub");
-        assert_eq!(buf.glyphs.len(), 3, "mark 8 is in the set and blocks the ligature");
+        apply_gsub(
+            &font,
+            &mut buf,
+            &[LookupRun {
+                lookup: 0,
+                alternate: 0,
+            }],
+        )
+        .expect("gsub");
+        assert_eq!(
+            buf.glyphs.len(),
+            3,
+            "mark 8 is in the set and blocks the ligature"
+        );
 
         font.gsub.lookups[0].flags = 1 << 8;
         font.gsub.lookups[0].mark_filtering_set = None;
         font.gdef.mark_attach_classes.insert(8, 1);
         font.gdef.mark_attach_classes.insert(9, 2);
         let mut buf = buffer(&[1, 9, 2]);
-        apply_gsub(&font, &mut buf, &[LookupRun { lookup: 0, alternate: 0 }]).expect("gsub");
-        assert_eq!(buf.glyphs[0].glyph_id, 10, "mark 9 has the wrong attachment class");
+        apply_gsub(
+            &font,
+            &mut buf,
+            &[LookupRun {
+                lookup: 0,
+                alternate: 0,
+            }],
+        )
+        .expect("gsub");
+        assert_eq!(
+            buf.glyphs[0].glyph_id, 10,
+            "mark 9 has the wrong attachment class"
+        );
         let mut buf = buffer(&[1, 8, 2]);
-        apply_gsub(&font, &mut buf, &[LookupRun { lookup: 0, alternate: 0 }]).expect("gsub");
+        apply_gsub(
+            &font,
+            &mut buf,
+            &[LookupRun {
+                lookup: 0,
+                alternate: 0,
+            }],
+        )
+        .expect("gsub");
         assert_eq!(buf.glyphs.len(), 3, "mark 8 matches the attachment class");
     }
 

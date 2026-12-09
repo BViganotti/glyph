@@ -6,10 +6,11 @@ pub mod glyphs;
 use std::collections::BTreeMap;
 
 use glyph_font::{
-    Anchor, Axis, BaseRecord, ClassDef, FeatureRecord, Font, FontError, Fvar, Gdef, Glyph, Gvar,
-    LangSys, Layout, Ligature, Lookup, LookupKind, MarkBase, MarkRecord, NamedInstance,
-    PairAdjustment, PairEntry, ScriptRecord, TupleVariation, ValueRecord, GDEF_CLASS_BASE,
-    GDEF_CLASS_LIGATURE, GDEF_CLASS_MARK, LOOKUP_FLAG_IGNORE_MARKS, PHANTOM_POINTS,
+    Anchor, Axis, BaseRecord, ClassDef, FeatureRecord, Font, FontError, Fvar, Gdef, Glyph,
+    Gvar, LangSys, Layout, Ligature, Lookup, LookupKind, MarkBase, MarkRecord,
+    NamedInstance, PairAdjustment, PairEntry, ScriptRecord, TupleVariation, ValueRecord,
+    GDEF_CLASS_BASE, GDEF_CLASS_LIGATURE, GDEF_CLASS_MARK, LOOKUP_FLAG_IGNORE_MARKS,
+    PHANTOM_POINTS,
 };
 use glyph_geometry::error::MAX_CONTOUR_POINTS;
 use glyph_geometry::{Contour, FontPoint, Point};
@@ -310,7 +311,10 @@ fn build_axes() -> Fvar {
     }
 }
 
-fn build_gdef(font: &Font, gid: impl Fn(&str) -> Result<u16, FontError>) -> Result<Gdef, FontError> {
+fn build_gdef(
+    font: &Font,
+    gid: impl Fn(&str) -> Result<u16, FontError>,
+) -> Result<Gdef, FontError> {
     let mut gdef = Gdef::default();
     let mut mark_set = Vec::new();
     for (index, glyph) in font.glyphs.iter().enumerate() {
@@ -399,15 +403,13 @@ fn build_gsub(gid: impl Fn(&str) -> Result<u16, FontError>) -> Result<Layout, Fo
     })
 }
 
-fn build_gpos(font: &Font, gid: impl Fn(&str) -> Result<u16, FontError>) -> Result<Layout, FontError> {
+fn build_gpos(
+    font: &Font,
+    gid: impl Fn(&str) -> Result<u16, FontError>,
+) -> Result<Layout, FontError> {
     let mut left_classes = ClassDef::default();
     let mut right_classes = ClassDef::default();
-    for (left, class) in [
-        ("A", 1u16),
-        ("T", 2),
-        ("Y", 3),
-        ("L", 4),
-    ] {
+    for (left, class) in [("A", 1u16), ("T", 2), ("Y", 3), ("L", 4)] {
         left_classes.insert(gid(left)?, class);
     }
     for (right, class) in [("V", 1u16), ("W", 1), ("Y", 1), ("T", 1), ("o", 2)] {
@@ -435,7 +437,10 @@ fn build_gpos(font: &Font, gid: impl Fn(&str) -> Result<u16, FontError>) -> Resu
         .iter()
         .enumerate()
         .filter(|(_, glyph)| {
-            !matches!(glyph.name.as_str(), "acutecomb" | "fi" | "fl" | ".notdef" | "space")
+            !matches!(
+                glyph.name.as_str(),
+                "acutecomb" | "fi" | "fl" | ".notdef" | "space"
+            )
         })
         .map(|(index, _)| index as u16)
         .collect();
@@ -444,11 +449,7 @@ fn build_gpos(font: &Font, gid: impl Fn(&str) -> Result<u16, FontError>) -> Resu
     let mut pair_coverage = vec![gid("T")?, gid("Y")?, gid("W")?];
     pair_coverage.sort_unstable();
     let mut pairs = Vec::new();
-    for (first, second, value) in [
-        ("T", "a", -35),
-        ("Y", "a", -30),
-        ("W", "a", -25),
-    ] {
+    for (first, second, value) in [("T", "a", -35), ("Y", "a", -30), ("W", "a", -25)] {
         pairs.push(PairEntry {
             first: gid(first)?,
             second: gid(second)?,
@@ -467,12 +468,26 @@ fn build_gpos(font: &Font, gid: impl Fn(&str) -> Result<u16, FontError>) -> Resu
             continue;
         }
         base_coverage.push(index as u16);
-        let top = if matches!(glyph.name.as_str(), "b" | "d" | "f" | "h" | "k" | "l" | "t") {
+        let top = if matches!(glyph.name.as_str(), "b" | "d" | "f" | "h" | "k" | "l" | "t")
+        {
             font.metrics.ascender as i16 - 40
-        } else if glyph.name.as_bytes().first().is_some_and(u8::is_ascii_lowercase) {
+        } else if glyph
+            .name
+            .as_bytes()
+            .first()
+            .is_some_and(u8::is_ascii_lowercase)
+        {
             font.metrics.x_height as i16 + 40
-        } else if glyph.name.as_bytes().first().is_some_and(u8::is_ascii_uppercase)
-            || glyph.name.as_bytes().first().is_some_and(u8::is_ascii_digit)
+        } else if glyph
+            .name
+            .as_bytes()
+            .first()
+            .is_some_and(u8::is_ascii_uppercase)
+            || glyph
+                .name
+                .as_bytes()
+                .first()
+                .is_some_and(u8::is_ascii_digit)
         {
             font.metrics.cap_height as i16 + 40
         } else {
@@ -564,10 +579,15 @@ fn build_gvar(
                         "demo variation point count mismatch",
                     ));
                 }
-                let mut deltas = vec![glyph_font::Delta::default(); base_total + PHANTOM_POINTS];
+                let mut deltas =
+                    vec![glyph_font::Delta::default(); base_total + PHANTOM_POINTS];
                 let mut point_index = 0usize;
-                for (base_contour, variant_contour) in base_points.iter().zip(variant_points.iter()) {
-                    for (base_point, variant_point) in base_contour.iter().zip(variant_contour.iter()) {
+                for (base_contour, variant_contour) in
+                    base_points.iter().zip(variant_points.iter())
+                {
+                    for (base_point, variant_point) in
+                        base_contour.iter().zip(variant_contour.iter())
+                    {
                         let dx = (variant_point.point.x - base_point.point.x).round();
                         let dy = (variant_point.point.y - base_point.point.y).round();
                         deltas[point_index] = glyph_font::Delta {
@@ -580,9 +600,12 @@ fn build_gvar(
                 let advance_delta = i32::from(advance) - i32::from(glyph.advance);
                 let lsb_delta = i32::from(lsb) - i32::from(glyph.left_side_bearing);
                 deltas[base_total].x = lsb_delta.clamp(-32_768, 32_767) as i16;
-                deltas[base_total + 1].x = (advance_delta + lsb_delta)
-                    .clamp(-32_768, 32_767) as i16;
-                if deltas.iter().all(|delta| *delta == glyph_font::Delta::default()) {
+                deltas[base_total + 1].x =
+                    (advance_delta + lsb_delta).clamp(-32_768, 32_767) as i16;
+                if deltas
+                    .iter()
+                    .all(|delta| *delta == glyph_font::Delta::default())
+                {
                     continue;
                 }
                 let mut peak = vec![0.0; 3];
@@ -602,13 +625,18 @@ fn contours_to_points(contours: &[Contour]) -> Result<Vec<Vec<FontPoint>>, FontE
     Ok(points)
 }
 
-fn expand(skeleton: &Skeleton, params: Params) -> Result<(Vec<Contour>, u16, i16), FontError> {
+fn expand(
+    skeleton: &Skeleton,
+    params: Params,
+) -> Result<(Vec<Contour>, u16, i16), FontError> {
     let width_factor = params.width / 100.0;
     let slant = params.slant.to_radians().tan();
     let thickness = 70.0 + (params.weight - 100.0) / 800.0 * 120.0;
     let half = thickness * 0.5;
     let center = skeleton.advance * 0.5;
-    let advance = (skeleton.advance * width_factor).round().clamp(0.0, 65_535.0) as u16;
+    let advance = (skeleton.advance * width_factor)
+        .round()
+        .clamp(0.0, 65_535.0) as u16;
     let mut contours = Vec::new();
     let mut min_x = f64::INFINITY;
     let mut add_polygon = |points: &[Point], contours: &mut Vec<Contour>| {
@@ -735,7 +763,15 @@ mod tests {
             .expect("fi") as u16;
         assert_eq!(run.glyph_ids(), [fi]);
         let kerning = shape_text(&font, "AV", &ShapeOptions::default()).expect("shape");
-        assert!(kerning.width() < i64::from(font.cmap.lookup('A').map_or(0, |gid| font.glyphs[gid as usize].advance) + 560));
+        assert!(
+            kerning.width()
+                < i64::from(
+                    font.cmap
+                        .lookup('A')
+                        .map_or(0, |gid| font.glyphs[gid as usize].advance)
+                        + 560
+                )
+        );
         let mark = shape_text(&font, "e\u{0301}", &ShapeOptions::default()).expect("shape");
         assert_eq!(mark.glyph_count(), 2);
         assert_ne!(mark.glyphs[1].x_offset, 0);

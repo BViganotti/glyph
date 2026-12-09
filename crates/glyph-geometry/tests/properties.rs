@@ -1,7 +1,9 @@
 //! Geometry invariants exercised with deterministic random shapes.
 
 use glyph_geometry::bezier::Quad;
-use glyph_geometry::{Bounds, Contour, FontPoint, GlyphRng, Outline, Point, Segment, Transform};
+use glyph_geometry::{
+    Bounds, Contour, FontPoint, GlyphRng, Outline, Point, Segment, Transform,
+};
 
 fn endpoint_matches(points: &[Point], endpoint: Point) -> bool {
     points
@@ -24,7 +26,10 @@ fn random_closed_contours_have_consistent_bounds_and_area() {
             match rng.range_i32(0, 2) {
                 0 => contour.line_to(to),
                 1 => contour.quad_to(
-                    Point::new(cx + angle.cos() * radius * 1.25, cy + angle.sin() * radius * 1.25),
+                    Point::new(
+                        cx + angle.cos() * radius * 1.25,
+                        cy + angle.sin() * radius * 1.25,
+                    ),
                     to,
                 ),
                 _ => contour.cubic_to(
@@ -81,13 +86,24 @@ fn flattening_error_is_bounded() {
     let mut rng = GlyphRng::new(7);
     for _ in 0..100 {
         let curve = Quad::new(
-            Point::new(rng.range_i32(-100, 100) as f64, rng.range_i32(-100, 100) as f64),
-            Point::new(rng.range_i32(-100, 100) as f64, rng.range_i32(-100, 100) as f64),
-            Point::new(rng.range_i32(-100, 100) as f64, rng.range_i32(-100, 100) as f64),
+            Point::new(
+                rng.range_i32(-100, 100) as f64,
+                rng.range_i32(-100, 100) as f64,
+            ),
+            Point::new(
+                rng.range_i32(-100, 100) as f64,
+                rng.range_i32(-100, 100) as f64,
+            ),
+            Point::new(
+                rng.range_i32(-100, 100) as f64,
+                rng.range_i32(-100, 100) as f64,
+            ),
         );
         let points = curve.flatten(0.5, 10_000).expect("flatten");
         assert!(endpoint_matches(&points, curve.p2));
-        let polyline = std::iter::once(curve.p0).chain(points.iter().copied()).collect::<Vec<_>>();
+        let polyline = std::iter::once(curve.p0)
+            .chain(points.iter().copied())
+            .collect::<Vec<_>>();
         for step in 0..=100 {
             let t = step as f64 / 100.0;
             let target = curve.eval(t);
@@ -122,7 +138,10 @@ fn font_point_conversion_preserves_contour_count_and_area() {
                 rng.range_i32(-200, 200) as f64,
                 rng.range_i32(-200, 200) as f64,
             );
-            contour.quad_to(control, from + Point::new(rng.range_i32(10, 90) as f64, 0.0));
+            contour.quad_to(
+                control,
+                from + Point::new(rng.range_i32(10, 90) as f64, 0.0),
+            );
         }
         contour.line_to(contour.start);
         contour.close();
@@ -142,7 +161,10 @@ fn outline_area_is_additive_and_winding_is_nonzero() {
         let offset = index as f64 * 300.0;
         let mut contour = Contour::new(Point::new(offset, 0.0));
         contour.line_to(Point::new(offset + 100.0, 0.0));
-        contour.quad_to(Point::new(offset + 150.0, 150.0), Point::new(offset + 100.0, 300.0));
+        contour.quad_to(
+            Point::new(offset + 150.0, 150.0),
+            Point::new(offset + 100.0, 300.0),
+        );
         contour.line_to(Point::new(offset, 300.0));
         contour.line_to(Point::new(offset, 0.0));
         contour.close();
@@ -208,5 +230,8 @@ fn segment_endpoints_are_stable_under_reversal() {
     let reversed = contour.reversed();
     assert_eq!(contour.start, reversed.start);
     assert_eq!(contour.end_point(), reversed.start);
-    assert!(matches!(reversed.segments.last(), Some(Segment::Line { .. })));
+    assert!(matches!(
+        reversed.segments.last(),
+        Some(Segment::Line { .. })
+    ));
 }

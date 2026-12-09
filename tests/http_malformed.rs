@@ -52,20 +52,16 @@ fn one_thousand_malformed_http_requests_never_panic() {
                     .map(|_| alphabet[rng.below(alphabet.len())])
                     .collect()
             }
-            3 => {
-                format!(
-                    "GET / HTTP/1.1\r\nHost: 127.0.0.1\r\nX: {}\r\n\r\n",
-                    "a".repeat(MAX_HEADER_BYTES + 1)
-                )
-                .into_bytes()
-            }
-            4 => {
-                format!(
-                    "POST / HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Length: {}\r\n\r\n",
-                    MAX_BODY_BYTES + 1
-                )
-                .into_bytes()
-            }
+            3 => format!(
+                "GET / HTTP/1.1\r\nHost: 127.0.0.1\r\nX: {}\r\n\r\n",
+                "a".repeat(MAX_HEADER_BYTES + 1)
+            )
+            .into_bytes(),
+            4 => format!(
+                "POST / HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Length: {}\r\n\r\n",
+                MAX_BODY_BYTES + 1
+            )
+            .into_bytes(),
             5 => {
                 let mut bytes = SEED.as_bytes().to_vec();
                 let index = rng.below(bytes.len());
@@ -135,7 +131,9 @@ fn explicit_http_edge_cases_are_errors() {
 
 #[test]
 fn valid_request_with_zero_body_parses() {
-    let mut cursor = Cursor::new(b"GET /api/state?gid=1 HTTP/1.1\r\nHost: 127.0.0.1\r\nX-Glyph-Token: t\r\n\r\n");
+    let mut cursor = Cursor::new(
+        b"GET /api/state?gid=1 HTTP/1.1\r\nHost: 127.0.0.1\r\nX-Glyph-Token: t\r\n\r\n",
+    );
     let request = read_request(&mut cursor).expect("request");
     assert_eq!(request.path, "/api/state");
     assert_eq!(request.query_param("gid"), Some("1"));

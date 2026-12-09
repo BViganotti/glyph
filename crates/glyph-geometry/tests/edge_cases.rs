@@ -22,7 +22,10 @@ fn empty_bounds_are_explicit_and_safe() {
 fn inverted_bounds_are_empty() {
     let bounds = Bounds::new(10.0, 10.0, 0.0, 0.0);
     assert!(bounds.is_empty());
-    assert_eq!(bounds.union(Bounds::from_point(Point::new(5.0, 5.0))), Bounds::new(5.0, 5.0, 5.0, 5.0));
+    assert_eq!(
+        bounds.union(Bounds::from_point(Point::new(5.0, 5.0))),
+        Bounds::new(5.0, 5.0, 5.0, 5.0)
+    );
 }
 
 #[test]

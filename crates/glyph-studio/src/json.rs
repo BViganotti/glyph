@@ -114,9 +114,7 @@ impl Json {
         let value = parser.parse_value(0)?;
         parser.skip_whitespace();
         if parser.pos != parser.bytes.len() {
-            return Err(JsonError::TrailingData {
-                offset: parser.pos,
-            });
+            return Err(JsonError::TrailingData { offset: parser.pos });
         }
         Ok(value)
     }
@@ -181,7 +179,9 @@ impl fmt::Display for JsonError {
             JsonError::TrailingData { offset } => {
                 write!(f, "trailing JSON data at offset {offset}")
             }
-            JsonError::NonFiniteNumber => write!(f, "JSON cannot represent a non-finite number"),
+            JsonError::NonFiniteNumber => {
+                write!(f, "JSON cannot represent a non-finite number")
+            }
             JsonError::InvalidUtf8 => write!(f, "JSON input is not valid UTF-8"),
         }
     }
@@ -210,9 +210,7 @@ impl<'a> Parser<'a> {
     }
 
     fn take(&mut self) -> Result<u8, JsonError> {
-        let byte = self
-            .peek()
-            .ok_or(JsonError::UnexpectedEnd)?;
+        let byte = self.peek().ok_or(JsonError::UnexpectedEnd)?;
         self.pos += 1;
         Ok(byte)
     }
@@ -366,13 +364,19 @@ impl<'a> Parser<'a> {
                             let start = self.pos;
                             let first = self.parse_hex4()?;
                             let scalar = if (0xd800..=0xdbff).contains(&first) {
-                                if self.peek() != Some(b'\\') || self.bytes.get(self.pos + 1) != Some(&b'u') {
-                                    return Err(JsonError::UnpairedSurrogate { offset: start });
+                                if self.peek() != Some(b'\\')
+                                    || self.bytes.get(self.pos + 1) != Some(&b'u')
+                                {
+                                    return Err(JsonError::UnpairedSurrogate {
+                                        offset: start,
+                                    });
                                 }
                                 self.pos += 2;
                                 let second = self.parse_hex4()?;
                                 if !(0xdc00..=0xdfff).contains(&second) {
-                                    return Err(JsonError::UnpairedSurrogate { offset: start });
+                                    return Err(JsonError::UnpairedSurrogate {
+                                        offset: start,
+                                    });
                                 }
                                 0x1_0000
                                     + ((u32::from(first) - 0xd800) << 10)
@@ -382,9 +386,8 @@ impl<'a> Parser<'a> {
                             } else {
                                 u32::from(first)
                             };
-                            let ch = char::from_u32(scalar).ok_or(JsonError::InvalidUnicode {
-                                offset: start,
-                            })?;
+                            let ch = char::from_u32(scalar)
+                                .ok_or(JsonError::InvalidUnicode { offset: start })?;
                             let mut buffer = [0u8; 4];
                             bytes.extend_from_slice(ch.encode_utf8(&mut buffer).as_bytes());
                         }
@@ -425,11 +428,7 @@ impl<'a> Parser<'a> {
                 b'0'..=b'9' => u16::from(byte - b'0'),
                 b'a'..=b'f' => u16::from(byte - b'a') + 10,
                 b'A'..=b'F' => u16::from(byte - b'A') + 10,
-                _ => {
-                    return Err(JsonError::InvalidUnicode {
-                        offset: self.pos,
-                    })
-                }
+                _ => return Err(JsonError::InvalidUnicode { offset: self.pos }),
             };
             value = (value << 4) | digit;
         }
@@ -557,7 +556,11 @@ fn write_string(text: &str, output: &mut String) {
     output.push('"');
 }
 
-fn write_value_pretty(value: &Json, output: &mut String, depth: usize) -> Result<(), JsonError> {
+fn write_value_pretty(
+    value: &Json,
+    output: &mut String,
+    depth: usize,
+) -> Result<(), JsonError> {
     if depth > MAX_JSON_DEPTH {
         return Err(JsonError::DepthLimit {
             limit: MAX_JSON_DEPTH,
@@ -616,11 +619,11 @@ mod tests {
         let encoded = value.to_string().expect("write");
         let reparsed = Json::parse(&encoded).expect("reparse");
         assert_eq!(value, reparsed);
+        assert_eq!(encoded, r#"{"a":"hélloé😀","b":[1,2.5,true,null]}"#);
         assert_eq!(
-            encoded,
-            r#"{"a":"hélloé😀","b":[1,2.5,true,null]}"#
+            value.get("b").and_then(Json::as_array).map(<[Json]>::len),
+            Some(4)
         );
-        assert_eq!(value.get("b").and_then(Json::as_array).map(<[Json]>::len), Some(4));
     }
 
     #[test]
@@ -633,9 +636,18 @@ mod tests {
 
     #[test]
     fn numbers_are_validated() {
-        assert_eq!(Json::parse("01").unwrap_err(), JsonError::InvalidNumber { offset: 0 });
-        assert_eq!(Json::parse("1.").unwrap_err(), JsonError::InvalidNumber { offset: 0 });
-        assert_eq!(Json::parse("1e").unwrap_err(), JsonError::InvalidNumber { offset: 0 });
+        assert_eq!(
+            Json::parse("01").unwrap_err(),
+            JsonError::InvalidNumber { offset: 0 }
+        );
+        assert_eq!(
+            Json::parse("1.").unwrap_err(),
+            JsonError::InvalidNumber { offset: 0 }
+        );
+        assert_eq!(
+            Json::parse("1e").unwrap_err(),
+            JsonError::InvalidNumber { offset: 0 }
+        );
         assert!(Json::parse("1.5e3").is_ok());
         assert!(Json::parse("-0").is_ok());
         assert!(Json::parse("1e9999").is_err());

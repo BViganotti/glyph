@@ -22,7 +22,10 @@ pub enum GeometryError {
     /// A contour is not closed where a closed contour is required.
     OpenContour,
     /// Variation data did not match the default outline shape.
-    IncompatibleVariation { expected_points: usize, found_points: usize },
+    IncompatibleVariation {
+        expected_points: usize,
+        found_points: usize,
+    },
 }
 
 impl fmt::Display for GeometryError {

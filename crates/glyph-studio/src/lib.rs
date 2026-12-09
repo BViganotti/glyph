@@ -2,8 +2,8 @@
 
 #![forbid(unsafe_code)]
 
-pub mod demo;
 pub mod assets;
+pub mod demo;
 pub mod http;
 pub mod json;
 pub mod project;

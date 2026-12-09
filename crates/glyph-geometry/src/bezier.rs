@@ -40,10 +40,7 @@ impl Quad {
         let a = lerp(self.p0, self.p1, t);
         let b = lerp(self.p1, self.p2, t);
         let mid = lerp(a, b, t);
-        (
-            Quad::new(self.p0, a, mid),
-            Quad::new(mid, b, self.p2),
-        )
+        (Quad::new(self.p0, a, mid), Quad::new(mid, b, self.p2))
     }
 
     #[must_use]
@@ -60,7 +57,11 @@ impl Quad {
 
     /// Flatten to a polyline whose deviation is at most `tolerance` font units.
     /// The returned vector excludes `p0` and includes `p2`.
-    pub fn flatten(self, tolerance: f64, max_points: usize) -> Result<Vec<Point>, GeometryError> {
+    pub fn flatten(
+        self,
+        tolerance: f64,
+        max_points: usize,
+    ) -> Result<Vec<Point>, GeometryError> {
         if !self.p0.is_finite() || !self.p1.is_finite() || !self.p2.is_finite() {
             return Err(GeometryError::NonFinite);
         }
@@ -155,7 +156,11 @@ impl Cubic {
         bounds
     }
 
-    pub fn flatten(self, tolerance: f64, max_points: usize) -> Result<Vec<Point>, GeometryError> {
+    pub fn flatten(
+        self,
+        tolerance: f64,
+        max_points: usize,
+    ) -> Result<Vec<Point>, GeometryError> {
         if !self.p0.is_finite()
             || !self.p1.is_finite()
             || !self.p2.is_finite()
@@ -291,7 +296,11 @@ mod tests {
 
     #[test]
     fn quad_endpoints_and_midpoint() {
-        let curve = Quad::new(Point::new(0.0, 0.0), Point::new(50.0, 100.0), Point::new(100.0, 0.0));
+        let curve = Quad::new(
+            Point::new(0.0, 0.0),
+            Point::new(50.0, 100.0),
+            Point::new(100.0, 0.0),
+        );
         assert_eq!(curve.eval(0.0), curve.p0);
         assert_eq!(curve.eval(1.0), curve.p2);
         assert_eq!(curve.eval(0.5), Point::new(50.0, 50.0));

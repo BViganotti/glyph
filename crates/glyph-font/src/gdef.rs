@@ -77,7 +77,11 @@ pub fn write_gdef(gdef: &Gdef) -> Result<Vec<u8>, FontError> {
     let version_1_2 = !gdef.mark_glyph_sets.is_empty();
     let header_size = if version_1_2 { 14 } else { 12 };
     let mut writer = Writer::with_capacity(header_size + 128);
-    writer.u32(if version_1_2 { 0x0001_0002 } else { 0x0001_0000 });
+    writer.u32(if version_1_2 {
+        0x0001_0002
+    } else {
+        0x0001_0000
+    });
     let glyph_class_pos = writer.len();
     writer.u16(0);
     writer.u16(0); // attachListOffset
@@ -147,7 +151,9 @@ pub fn parse_gdef(bytes: &[u8], _glyph_count: usize) -> Result<Gdef, FontError> 
     if mark_sets_offset != 0 {
         let offset = mark_sets_offset as usize;
         if offset >= bytes.len() {
-            return Err(FontError::Malformed("GDEF mark glyph sets offset outside table"));
+            return Err(FontError::Malformed(
+                "GDEF mark glyph sets offset outside table",
+            ));
         }
         let mut sets_reader = Reader::new(&bytes[offset..]);
         let format = sets_reader.u16()?;
@@ -172,10 +178,7 @@ pub fn parse_gdef(bytes: &[u8], _glyph_count: usize) -> Result<Gdef, FontError> 
                     limit: u16::MAX as usize,
                 });
             }
-            mark_glyph_sets.push(parse_coverage(
-                &bytes[offset..],
-                coverage_offset as u16,
-            )?);
+            mark_glyph_sets.push(parse_coverage(&bytes[offset..], coverage_offset as u16)?);
         }
     }
     Ok(Gdef {
@@ -230,7 +233,10 @@ mod tests {
         let mut gdef = sample_gdef();
         gdef.mark_glyph_sets.clear();
         let bytes = write_gdef(&gdef).expect("write");
-        assert_eq!(u32::from_be_bytes([bytes[0], bytes[1], bytes[2], bytes[3]]), 0x0001_0000);
+        assert_eq!(
+            u32::from_be_bytes([bytes[0], bytes[1], bytes[2], bytes[3]]),
+            0x0001_0000
+        );
         let parsed = parse_gdef(&bytes, 60).expect("parse");
         assert_eq!(parsed, gdef);
     }

@@ -15,7 +15,11 @@ struct Measurement {
     ops_per_second: f64,
 }
 
-fn measure(name: &'static str, iterations: u64, mut operation: impl FnMut() -> usize) -> Measurement {
+fn measure(
+    name: &'static str,
+    iterations: u64,
+    mut operation: impl FnMut() -> usize,
+) -> Measurement {
     // Warm up caches and branch predictors without polluting the measurement.
     for _ in 0..(iterations / 20).max(1) {
         black_box(operation());
@@ -57,7 +61,8 @@ fn main() {
         font.gsub.lookups.len(),
         font.gpos.lookups.len()
     );
-    let text = "Glyph Studio shapes type with its own GSUB and GPOS engine. fi fl AV To office.";
+    let text =
+        "Glyph Studio shapes type with its own GSUB and GPOS engine. fi fl AV To office.";
     let long_text = text.repeat(4);
     let shape_options = ShapeOptions::default();
     let layout_options = LayoutOptions {
@@ -80,7 +85,9 @@ fn main() {
         font.to_bytes().map(|bytes| bytes.len()).unwrap_or(0)
     }));
     measurements.push(measure("font.parse", 120, || {
-        Font::parse(&bytes).map(|font| font.glyphs.len()).unwrap_or(0)
+        Font::parse(&bytes)
+            .map(|font| font.glyphs.len())
+            .unwrap_or(0)
     }));
     measurements.push(measure("font.roundtrip", 80, || {
         let parsed = Font::parse(&bytes).expect("parse");
@@ -106,7 +113,10 @@ fn main() {
         let mut area = 0.0;
         for contour in &outline.contours {
             area += contour.signed_area();
-            points += contour.flatten(0.25, 65_536).map(|path| path.len()).unwrap_or(0);
+            points += contour
+                .flatten(0.25, 65_536)
+                .map(|path| path.len())
+                .unwrap_or(0);
             black_box(contour.bounds());
         }
         black_box(area);
@@ -114,9 +124,7 @@ fn main() {
     }));
 
     println!();
-    println!(
-        "| benchmark | iterations | ns/op | ops/sec |"
-    );
+    println!("| benchmark | iterations | ns/op | ops/sec |");
     println!("|---|---:|---:|---:|");
     for measurement in &measurements {
         println!(
@@ -128,13 +136,19 @@ fn main() {
         );
     }
     println!();
-    println!("Environment: {} on {}", rustc_version(), std::env::consts::OS);
+    println!(
+        "Environment: {} on {}",
+        rustc_version(),
+        std::env::consts::OS
+    );
     println!(
         "Elapsed total: {:?}",
         measurements
             .iter()
             .map(|measurement| {
-                Duration::from_secs_f64(measurement.ns_per_op * measurement.iterations as f64 / 1e9)
+                Duration::from_secs_f64(
+                    measurement.ns_per_op * measurement.iterations as f64 / 1e9,
+                )
             })
             .sum::<Duration>()
     );

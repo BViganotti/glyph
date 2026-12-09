@@ -103,10 +103,7 @@ pub fn detect_script(text: &str) -> Tag {
 
 #[must_use]
 pub fn enabled_features(options: &ShapeOptions) -> BTreeSet<Tag> {
-    let mut enabled: BTreeSet<Tag> = DEFAULT_FEATURES
-        .iter()
-        .map(|tag| **tag)
-        .collect();
+    let mut enabled: BTreeSet<Tag> = DEFAULT_FEATURES.iter().map(|tag| **tag).collect();
     for tag in &options.features {
         enabled.insert(*tag);
     }
@@ -182,15 +179,12 @@ pub fn build_plan(font: &Font, text: &str, options: &ShapeOptions) -> ShapePlan 
     let gsub = plan_layout(&font.gsub, options, script, &enabled);
     let gpos = plan_layout(&font.gpos, options, script, &enabled);
     let gpos_has_kerning = gpos.iter().any(|run| {
-        font.gpos
-            .lookups
-            .get(run.lookup)
-            .is_some_and(|lookup| {
-                matches!(
-                    lookup.kind,
-                    LookupKind::Pair { .. } | LookupKind::PairClasses { .. }
-                )
-            })
+        font.gpos.lookups.get(run.lookup).is_some_and(|lookup| {
+            matches!(
+                lookup.kind,
+                LookupKind::Pair { .. } | LookupKind::PairClasses { .. }
+            )
+        })
     });
     let apply_legacy_kern = enabled.contains(&*b"kern") && !gpos_has_kerning;
     ShapePlan {
@@ -234,7 +228,6 @@ mod tests {
         assert!(!enabled.contains(&*b"liga"));
         assert!(!enabled.contains(&*b"kern"));
     }
-
 
     #[test]
     fn only_language_system_features_are_planned() {
@@ -290,11 +283,19 @@ mod tests {
         };
         assert!(build_plan(&font, "A", &disabled).gsub.is_empty());
 
-        font.gsub.scripts[0].default_lang.as_mut().expect("lang").required_feature = Some(1);
-        let plan = build_plan(&font, "A", &ShapeOptions {
-            disabled_features: vec![*b"liga"],
-            ..ShapeOptions::default()
-        });
+        font.gsub.scripts[0]
+            .default_lang
+            .as_mut()
+            .expect("lang")
+            .required_feature = Some(1);
+        let plan = build_plan(
+            &font,
+            "A",
+            &ShapeOptions {
+                disabled_features: vec![*b"liga"],
+                ..ShapeOptions::default()
+            },
+        );
         assert_eq!(plan.gsub.len(), 1, "the required feature is always applied");
         assert_eq!(plan.gsub[0].lookup, 1);
     }

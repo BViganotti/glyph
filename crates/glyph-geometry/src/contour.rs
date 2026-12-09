@@ -23,7 +23,9 @@ impl Segment {
     #[must_use]
     pub const fn to(self) -> Point {
         match self {
-            Segment::Line { to } | Segment::Quad { to, .. } | Segment::Cubic { to, .. } => to,
+            Segment::Line { to } | Segment::Quad { to, .. } | Segment::Cubic { to, .. } => {
+                to
+            }
         }
     }
 
@@ -32,7 +34,9 @@ impl Segment {
         match self {
             Segment::Line { to } => to.is_finite(),
             Segment::Quad { control, to } => control.is_finite() && to.is_finite(),
-            Segment::Cubic { c1, c2, to } => c1.is_finite() && c2.is_finite() && to.is_finite(),
+            Segment::Cubic { c1, c2, to } => {
+                c1.is_finite() && c2.is_finite() && to.is_finite()
+            }
         }
     }
 
@@ -96,11 +100,7 @@ impl Segment {
         match self {
             Segment::Line { to } => Segment::Line { to },
             Segment::Quad { control, to } => Segment::Quad { control, to },
-            Segment::Cubic { c1, c2, to } => Segment::Cubic {
-                c1: c2,
-                c2: c1,
-                to,
-            },
+            Segment::Cubic { c1, c2, to } => Segment::Cubic { c1: c2, c2: c1, to },
         }
     }
 
@@ -407,10 +407,7 @@ impl Contour {
         for (segment, from) in self.segments.iter().zip(ends.iter()).rev() {
             reversed.push(match *segment {
                 Segment::Line { .. } => Segment::Line { to: *from },
-                Segment::Quad { control, .. } => Segment::Quad {
-                    control,
-                    to: *from,
-                },
+                Segment::Quad { control, .. } => Segment::Quad { control, to: *from },
                 Segment::Cubic { c1, c2, .. } => Segment::Cubic {
                     c1: c2,
                     c2: c1,
@@ -471,9 +468,9 @@ impl Contour {
         // the canonical TrueType representation.
         if self.closed
             && points.len() > 1
-            && points
-                .last()
-                .is_some_and(|point| point.on_curve && point.point.approx_eq(self.start, 1e-9))
+            && points.last().is_some_and(|point| {
+                point.on_curve && point.point.approx_eq(self.start, 1e-9)
+            })
         {
             points.pop();
         }
@@ -659,10 +656,7 @@ impl Outline {
 
     #[must_use]
     pub fn area(&self) -> f64 {
-        self.contours
-            .iter()
-            .map(Contour::signed_area)
-            .sum()
+        self.contours.iter().map(Contour::signed_area).sum()
     }
 
     #[must_use]
@@ -775,7 +769,10 @@ mod tests {
         contour.close();
         let points = contour.to_font_points(0.5, 1000).expect("font points");
         let rebuilt = Contour::from_font_points(&points).expect("rebuild");
-        assert_eq!(contour.signed_area().signum(), rebuilt.signed_area().signum());
+        assert_eq!(
+            contour.signed_area().signum(),
+            rebuilt.signed_area().signum()
+        );
         assert!((contour.signed_area() - rebuilt.signed_area()).abs() < 1e-6);
     }
 
@@ -851,7 +848,9 @@ mod tests {
     #[test]
     fn outline_combines_areas_and_winding() {
         let mut outline = Outline::new();
-        outline.push(rectangle(0.0, 0.0, 100.0, 100.0)).expect("outer");
+        outline
+            .push(rectangle(0.0, 0.0, 100.0, 100.0))
+            .expect("outer");
         outline
             .push(rectangle(25.0, 25.0, 75.0, 75.0).reversed())
             .expect("inner");

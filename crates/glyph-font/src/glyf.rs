@@ -77,7 +77,9 @@ pub fn write_glyph(glyph: &GlyphPoints) -> Result<Option<Vec<u8>>, FontError> {
             .ok_or(FontError::Malformed("glyph point count overflow"))?;
         for point in contour {
             if !point.point.is_finite() {
-                return Err(FontError::Geometry(glyph_geometry::GeometryError::NonFinite));
+                return Err(FontError::Geometry(
+                    glyph_geometry::GeometryError::NonFinite,
+                ));
             }
         }
     }
@@ -155,7 +157,9 @@ pub fn write_glyph(glyph: &GlyphPoints) -> Result<Option<Vec<u8>>, FontError> {
         flags.push(flag);
     }
 
-    let mut writer = Writer::with_capacity(10 + glyph.len() * 2 + flags.len() + x_bytes.len() + y_bytes.len());
+    let mut writer = Writer::with_capacity(
+        10 + glyph.len() * 2 + flags.len() + x_bytes.len() + y_bytes.len(),
+    );
     writer.i16(glyph.len() as i16);
     writer.i16(bounds.x_min);
     writer.i16(bounds.y_min);
@@ -205,10 +209,11 @@ pub fn write_glyf(glyphs: &[GlyphPoints]) -> Result<(Vec<u8>, Vec<u32>), FontErr
             Some(bytes) => {
                 glyf.bytes(&bytes);
                 glyf.pad_to(4);
-                let offset = u32::try_from(glyf.len()).map_err(|_| FontError::LimitExceeded {
-                    what: "glyf table size",
-                    limit: u32::MAX as usize,
-                })?;
+                let offset =
+                    u32::try_from(glyf.len()).map_err(|_| FontError::LimitExceeded {
+                        what: "glyf table size",
+                        limit: u32::MAX as usize,
+                    })?;
                 loca.push(offset);
             }
             None => {
@@ -234,7 +239,11 @@ pub fn write_loca(offsets: &[u32]) -> Vec<u8> {
     writer.into_bytes()
 }
 
-pub fn parse_loca(bytes: &[u8], num_glyphs: usize, long_format: bool) -> Result<Vec<u32>, FontError> {
+pub fn parse_loca(
+    bytes: &[u8],
+    num_glyphs: usize,
+    long_format: bool,
+) -> Result<Vec<u32>, FontError> {
     if num_glyphs == 0 || num_glyphs > MAX_GLYPHS {
         return Err(FontError::Malformed("invalid glyph count for loca"));
     }
@@ -326,7 +335,9 @@ pub fn parse_glyph(bytes: &[u8]) -> Result<GlyphPoints, FontError> {
         let end = reader.u16()?;
         if let Some(previous_end) = previous {
             if end <= previous_end {
-                return Err(FontError::Malformed("glyph contour endpoints are not increasing"));
+                return Err(FontError::Malformed(
+                    "glyph contour endpoints are not increasing",
+                ));
             }
         }
         previous = Some(end);
@@ -354,7 +365,9 @@ pub fn parse_glyph(bytes: &[u8]) -> Result<GlyphPoints, FontError> {
         if flag & REPEAT != 0 {
             let repeat = reader.u8()? as usize;
             if flags.len() + repeat > num_points {
-                return Err(FontError::Malformed("glyph flag repeat exceeds point count"));
+                return Err(FontError::Malformed(
+                    "glyph flag repeat exceeds point count",
+                ));
             }
             for _ in 0..repeat {
                 flags.push(flag);
@@ -488,15 +501,22 @@ mod tests {
 
     #[test]
     fn composite_glyphs_are_rejected() {
-        let mut bytes = write_glyph(&sample_points()).expect("write").expect("glyph");
+        let mut bytes = write_glyph(&sample_points())
+            .expect("write")
+            .expect("glyph");
         bytes[0] = 0xff;
         bytes[1] = 0xff;
-        assert!(matches!(parse_glyph(&bytes), Err(FontError::Unsupported(_))));
+        assert!(matches!(
+            parse_glyph(&bytes),
+            Err(FontError::Unsupported(_))
+        ));
     }
 
     #[test]
     fn malformed_contour_endpoints_are_rejected() {
-        let mut bytes = write_glyph(&sample_points()).expect("write").expect("glyph");
+        let mut bytes = write_glyph(&sample_points())
+            .expect("write")
+            .expect("glyph");
         // Two contours: endpoint array starts at offset 10.
         bytes[12] = 0;
         bytes[13] = 1;

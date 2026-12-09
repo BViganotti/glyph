@@ -88,12 +88,19 @@ impl<'a> Reader<'a> {
 
     /// Create a bounded sub-reader. `offset` is relative to the current
     /// position; the parent is not advanced.
-    pub fn sub_reader(&self, offset: usize, length: usize) -> Result<Reader<'a>, FontError> {
-        let start = self.pos.checked_add(offset).ok_or(FontError::UnexpectedEof {
-            offset: self.pos,
-            needed: offset,
-            available: self.remaining(),
-        })?;
+    pub fn sub_reader(
+        &self,
+        offset: usize,
+        length: usize,
+    ) -> Result<Reader<'a>, FontError> {
+        let start = self
+            .pos
+            .checked_add(offset)
+            .ok_or(FontError::UnexpectedEof {
+                offset: self.pos,
+                needed: offset,
+                available: self.remaining(),
+            })?;
         let end = start.checked_add(length).ok_or(FontError::UnexpectedEof {
             offset: start,
             needed: length,
@@ -178,7 +185,10 @@ impl<'a> Reader<'a> {
         if end > self.data.len() {
             return None;
         }
-        Some(u16::from_be_bytes([self.data[self.pos], self.data[self.pos + 1]]))
+        Some(u16::from_be_bytes([
+            self.data[self.pos],
+            self.data[self.pos + 1],
+        ]))
     }
 
     /// Read a signed 2.14 fixed-point value into an f64.
@@ -317,7 +327,9 @@ impl Writer {
     }
 
     pub fn fixed(&mut self, value: f64) {
-        let scaled = (value * 65_536.0).round().clamp(i32::MIN as f64, i32::MAX as f64) as i32;
+        let scaled = (value * 65_536.0)
+            .round()
+            .clamp(i32::MIN as f64, i32::MAX as f64) as i32;
         self.i32(scaled);
     }
 
@@ -329,7 +341,9 @@ impl Writer {
     }
 
     pub fn set_u16(&mut self, offset: usize, value: u16) -> Result<(), FontError> {
-        let end = offset.checked_add(2).ok_or(FontError::Malformed("offset overflow"))?;
+        let end = offset
+            .checked_add(2)
+            .ok_or(FontError::Malformed("offset overflow"))?;
         if end > self.data.len() {
             return Err(FontError::Malformed("write offset outside buffer"));
         }
@@ -338,7 +352,9 @@ impl Writer {
     }
 
     pub fn set_u32(&mut self, offset: usize, value: u32) -> Result<(), FontError> {
-        let end = offset.checked_add(4).ok_or(FontError::Malformed("offset overflow"))?;
+        let end = offset
+            .checked_add(4)
+            .ok_or(FontError::Malformed("offset overflow"))?;
         if end > self.data.len() {
             return Err(FontError::Malformed("write offset outside buffer"));
         }
@@ -372,9 +388,11 @@ impl Writer {
     /// Offset from `base` to the current end, with a range check for 16-bit
     /// subtable offsets.
     pub fn offset16_from(&self, base: usize) -> Result<u16, FontError> {
-        let offset = self.data.len().checked_sub(base).ok_or(FontError::Malformed(
-            "negative subtable offset",
-        ))?;
+        let offset = self
+            .data
+            .len()
+            .checked_sub(base)
+            .ok_or(FontError::Malformed("negative subtable offset"))?;
         if offset > u16::MAX as usize {
             return Err(FontError::LimitExceeded {
                 what: "16-bit offset",
@@ -385,9 +403,11 @@ impl Writer {
     }
 
     pub fn offset32_from(&self, base: usize) -> Result<u32, FontError> {
-        let offset = self.data.len().checked_sub(base).ok_or(FontError::Malformed(
-            "negative table offset",
-        ))?;
+        let offset = self
+            .data
+            .len()
+            .checked_sub(base)
+            .ok_or(FontError::Malformed("negative table offset"))?;
         if offset > u32::MAX as usize {
             return Err(FontError::LimitExceeded {
                 what: "32-bit offset",

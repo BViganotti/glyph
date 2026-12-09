@@ -135,9 +135,10 @@ pub fn is_combining_mark(ch: char) -> bool {
 mod tests {
     use super::*;
     use glyph_font::{
-        Delta, FeatureRecord, Glyph, LangSys, Layout, Ligature, Lookup, LookupKind, MarkBase,
-        MarkRecord, PairEntry, PairAdjustment, ScriptRecord, ValueRecord, GDEF_CLASS_BASE,
-        GDEF_CLASS_MARK, Anchor, BaseRecord, Axis, Gvar, TupleVariation, PHANTOM_POINTS,
+        Anchor, Axis, BaseRecord, Delta, FeatureRecord, Glyph, Gvar, LangSys, Layout,
+        Ligature, Lookup, LookupKind, MarkBase, MarkRecord, PairAdjustment, PairEntry,
+        ScriptRecord, TupleVariation, ValueRecord, GDEF_CLASS_BASE, GDEF_CLASS_MARK,
+        PHANTOM_POINTS,
     };
 
     fn base_font() -> Font {

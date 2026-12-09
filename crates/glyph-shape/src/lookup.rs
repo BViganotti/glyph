@@ -8,7 +8,12 @@ use glyph_font::{
 
 /// True when a lookup must skip this glyph under its flags and GDEF classes.
 #[must_use]
-pub fn glyph_ignored(gdef: &Gdef, flags: u16, mark_filtering_set: Option<u16>, glyph: u16) -> bool {
+pub fn glyph_ignored(
+    gdef: &Gdef,
+    flags: u16,
+    mark_filtering_set: Option<u16>,
+    glyph: u16,
+) -> bool {
     let class = gdef.glyph_class(glyph);
     if flags & LOOKUP_FLAG_IGNORE_BASE != 0
         && matches!(class, GDEF_CLASS_BASE | GDEF_CLASS_COMPONENT)
@@ -47,12 +52,7 @@ pub fn next_relevant(
     from: usize,
 ) -> Option<usize> {
     (from..glyphs.len()).find(|index| {
-        !glyph_ignored(
-            gdef,
-            flags,
-            mark_filtering_set,
-            glyphs[*index].glyph_id,
-        )
+        !glyph_ignored(gdef, flags, mark_filtering_set, glyphs[*index].glyph_id)
     })
 }
 
@@ -66,12 +66,7 @@ pub fn previous_relevant(
     from: usize,
 ) -> Option<usize> {
     (0..from).rev().find(|index| {
-        !glyph_ignored(
-            gdef,
-            flags,
-            mark_filtering_set,
-            glyphs[*index].glyph_id,
-        )
+        !glyph_ignored(gdef, flags, mark_filtering_set, glyphs[*index].glyph_id)
     })
 }
 

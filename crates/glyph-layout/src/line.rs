@@ -62,7 +62,9 @@ where
     let mut lines = Vec::new();
     let mut paragraph_start = 0usize;
     loop {
-        let newline = text[paragraph_start..].find('\n').map(|offset| paragraph_start + offset);
+        let newline = text[paragraph_start..]
+            .find('\n')
+            .map(|offset| paragraph_start + offset);
         let paragraph_end = newline.unwrap_or(text.len());
         break_paragraph(
             text,
@@ -104,12 +106,16 @@ where
 {
     let mut cursor = start;
     if start == end {
-        push_line(lines, max_lines, LineBreak {
-            start,
-            end,
-            width: 0.0,
-            hard_break: hard_end,
-        })?;
+        push_line(
+            lines,
+            max_lines,
+            LineBreak {
+                start,
+                end,
+                width: 0.0,
+                hard_break: hard_end,
+            },
+        )?;
         return Ok(());
     }
     let opportunities = break_opportunities(text, start, end);
@@ -173,12 +179,16 @@ where
         if !width.is_finite() || width < 0.0 {
             return Err(LayoutError::InvalidMeasure);
         }
-        push_line(lines, max_lines, LineBreak {
-            start: cursor,
-            end: line_end,
-            width,
-            hard_break: hard,
-        })?;
+        push_line(
+            lines,
+            max_lines,
+            LineBreak {
+                start: cursor,
+                end: line_end,
+                width,
+                hard_break: hard,
+            },
+        )?;
         cursor = line_end;
         while opportunity_index < opportunities.len()
             && opportunities[opportunity_index] <= cursor
@@ -193,12 +203,16 @@ where
         if !width.is_finite() || width < 0.0 {
             return Err(LayoutError::InvalidMeasure);
         }
-        push_line(lines, max_lines, LineBreak {
-            start: cursor,
-            end,
-            width,
-            hard_break: hard_end,
-        })?;
+        push_line(
+            lines,
+            max_lines,
+            LineBreak {
+                start: cursor,
+                end,
+                width,
+                hard_break: hard_end,
+            },
+        )?;
     }
     Ok(())
 }
@@ -342,7 +356,10 @@ mod tests {
     fn breaks_at_spaces() {
         let lines = break_lines("hello world again", config(120.0), mono).expect("break");
         assert_eq!(lines.len(), 2);
-        assert_eq!(&"hello world again"[lines[0].start..lines[0].end], "hello world ");
+        assert_eq!(
+            &"hello world again"[lines[0].start..lines[0].end],
+            "hello world "
+        );
         assert_eq!(&"hello world again"[lines[1].start..lines[1].end], "again");
         assert!(lines[0].width <= 120.0);
     }
@@ -373,7 +390,13 @@ mod tests {
         let lines = break_lines("abcdefghij", config(35.0), mono).expect("break");
         assert_eq!(lines.len(), 4);
         assert!(lines.iter().all(|line| line.width <= 35.0));
-        assert_eq!(lines.iter().map(|line| line.end - line.start).sum::<usize>(), 10);
+        assert_eq!(
+            lines
+                .iter()
+                .map(|line| line.end - line.start)
+                .sum::<usize>(),
+            10
+        );
     }
 
     #[test]

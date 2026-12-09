@@ -43,10 +43,9 @@ impl Buffer {
     }
 
     pub fn substitute(&mut self, index: usize, glyph_id: u16) -> Result<(), ShapeError> {
-        let glyph = self
-            .glyphs
-            .get_mut(index)
-            .ok_or(ShapeError::InvalidLookup("substitution index outside buffer"))?;
+        let glyph = self.glyphs.get_mut(index).ok_or(ShapeError::InvalidLookup(
+            "substitution index outside buffer",
+        ))?;
         glyph.glyph_id = glyph_id;
         Ok(())
     }
@@ -61,21 +60,27 @@ impl Buffer {
         glyph_id: u16,
     ) -> Result<(), ShapeError> {
         if components.is_empty() || components[0] != start {
-            return Err(ShapeError::InvalidLookup("ligature component list is invalid"));
+            return Err(ShapeError::InvalidLookup(
+                "ligature component list is invalid",
+            ));
         }
         let cluster = components
             .iter()
             .filter_map(|index| self.glyphs.get(*index))
             .map(|glyph| glyph.cluster)
             .min()
-            .ok_or(ShapeError::InvalidLookup("ligature component outside buffer"))?;
+            .ok_or(ShapeError::InvalidLookup(
+                "ligature component outside buffer",
+            ))?;
         self.substitute(start, glyph_id)?;
         if let Some(first) = self.glyphs.get_mut(start) {
             first.cluster = cluster;
         }
         for index in components.iter().skip(1).rev().copied() {
             if index <= start || index >= self.glyphs.len() {
-                return Err(ShapeError::InvalidLookup("ligature component order is invalid"));
+                return Err(ShapeError::InvalidLookup(
+                    "ligature component order is invalid",
+                ));
             }
             self.glyphs.remove(index);
         }

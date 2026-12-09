@@ -10,7 +10,7 @@ use std::collections::BTreeSet;
 
 use crate::binary::{Reader, Writer};
 use crate::error::{
-    FontError, MAX_AXES, MAX_GLYPH_POINTS, MAX_GLYPH_TUPLES, MAX_GLYPHS, MAX_INSTANCES,
+    FontError, MAX_AXES, MAX_GLYPHS, MAX_GLYPH_POINTS, MAX_GLYPH_TUPLES, MAX_INSTANCES,
 };
 use crate::name::NameTable;
 use crate::sfnt::{tag_string, Tag};
@@ -30,7 +30,13 @@ pub struct Axis {
 }
 
 impl Axis {
-    pub fn new(tag: Tag, min: f64, default: f64, max: f64, name: impl Into<String>) -> Self {
+    pub fn new(
+        tag: Tag,
+        min: f64,
+        default: f64,
+        max: f64,
+        name: impl Into<String>,
+    ) -> Self {
         Self {
             tag,
             min,
@@ -43,7 +49,11 @@ impl Axis {
     }
 
     pub fn validate(&self) -> Result<(), FontError> {
-        for (what, value) in [("min", self.min), ("default", self.default), ("max", self.max)] {
+        for (what, value) in [
+            ("min", self.min),
+            ("default", self.default),
+            ("max", self.max),
+        ] {
             if !value.is_finite() {
                 return Err(FontError::InvalidValue {
                     what,
@@ -139,7 +149,10 @@ impl Fvar {
                 ));
             }
             for (coordinate, axis) in instance.coordinates.iter().zip(self.axes.iter()) {
-                if !coordinate.is_finite() || *coordinate < axis.min || *coordinate > axis.max {
+                if !coordinate.is_finite()
+                    || *coordinate < axis.min
+                    || *coordinate > axis.max
+                {
                     return Err(FontError::Malformed(
                         "fvar instance coordinate outside the axis range",
                     ));
@@ -258,7 +271,9 @@ pub fn parse_fvar(bytes: &[u8], names: &NameTable) -> Result<Fvar, FontError> {
         for axis in &axes {
             let value = reader.fixed()?;
             if !value.is_finite() {
-                return Err(FontError::Malformed("fvar instance coordinate is not finite"));
+                return Err(FontError::Malformed(
+                    "fvar instance coordinate is not finite",
+                ));
             }
             if value < axis.min || value > axis.max {
                 return Err(FontError::Malformed(
@@ -371,7 +386,11 @@ impl Gvar {
                 if tuple.peak.len() != axis_count {
                     return Err(FontError::Malformed("gvar peak has the wrong axis count"));
                 }
-                if tuple.peak.iter().any(|value| !value.is_finite() || value.abs() > 1.0) {
+                if tuple
+                    .peak
+                    .iter()
+                    .any(|value| !value.is_finite() || value.abs() > 1.0)
+                {
                     return Err(FontError::Malformed("gvar peak outside -1..1"));
                 }
                 if tuple.peak.iter().all(|value| value.abs() < 1e-9) {
@@ -492,7 +511,9 @@ pub fn parse_gvar(
         return Err(FontError::Malformed("gvar offset array past end of table"));
     }
     if data_array_offset > bytes.len() || data_array_offset < offsets_end {
-        return Err(FontError::Malformed("gvar glyph data array offset is invalid"));
+        return Err(FontError::Malformed(
+            "gvar glyph data array offset is invalid",
+        ));
     }
     let mut offsets = Vec::with_capacity(glyph_count + 1);
     for _ in 0..=glyph_count {
@@ -532,7 +553,9 @@ pub fn parse_gvar(
             shared_tuples.push(peak);
         }
     }
-    let last_offset = *offsets.last().ok_or(FontError::Malformed("gvar has no offsets"))?;
+    let last_offset = *offsets
+        .last()
+        .ok_or(FontError::Malformed("gvar has no offsets"))?;
     if data_array_offset
         .checked_add(last_offset as usize)
         .is_none_or(|end| end > bytes.len())
@@ -640,14 +663,21 @@ fn parse_glyph_variations(
             .checked_add(header.data_size)
             .ok_or(FontError::Malformed("gvar tuple data size overflow"))?;
         if end > block.len() {
-            return Err(FontError::Malformed("gvar tuple data extends past glyph block"));
+            return Err(FontError::Malformed(
+                "gvar tuple data extends past glyph block",
+            ));
         }
         let data = &block[data_cursor..end];
         data_cursor = end;
         let mut data_reader = Reader::new(data);
         let points = if header.private_points {
             let points = read_packed_points(&mut data_reader, total_points)?;
-            if points.len() != total_points || points.iter().enumerate().any(|(index, point)| index != *point) {
+            if points.len() != total_points
+                || points
+                    .iter()
+                    .enumerate()
+                    .any(|(index, point)| index != *point)
+            {
                 return Err(FontError::Unsupported(
                     "gvar sparse point numbers (IUP interpolation is not implemented)",
                 ));
@@ -673,10 +703,15 @@ fn parse_glyph_variations(
     Ok(tuples)
 }
 
-fn read_packed_points(reader: &mut Reader<'_>, total_points: usize) -> Result<Vec<usize>, FontError> {
+fn read_packed_points(
+    reader: &mut Reader<'_>,
+    total_points: usize,
+) -> Result<Vec<usize>, FontError> {
     let count = read_packed_count(reader)?;
     if count > total_points || count > MAX_GLYPH_POINTS + PHANTOM_POINTS {
-        return Err(FontError::Malformed("gvar point count exceeds glyph points"));
+        return Err(FontError::Malformed(
+            "gvar point count exceeds glyph points",
+        ));
     }
     let mut points = Vec::with_capacity(count);
     let mut current = 0usize;
@@ -713,7 +748,10 @@ fn read_packed_count(reader: &mut Reader<'_>) -> Result<usize, FontError> {
     }
 }
 
-fn read_packed_deltas(reader: &mut Reader<'_>, count: usize) -> Result<Vec<i16>, FontError> {
+fn read_packed_deltas(
+    reader: &mut Reader<'_>,
+    count: usize,
+) -> Result<Vec<i16>, FontError> {
     let mut values = Vec::with_capacity(count);
     while values.len() < count {
         let control = reader.u8()?;
@@ -815,10 +853,11 @@ fn encode_glyph_variations(
         let mut tuple_data = Writer::new();
         write_packed_deltas(&mut tuple_data, &x)?;
         write_packed_deltas(&mut tuple_data, &y)?;
-        let size = u16::try_from(tuple_data.len()).map_err(|_| FontError::LimitExceeded {
-            what: "gvar tuple data",
-            limit: u16::MAX as usize,
-        })?;
+        let size =
+            u16::try_from(tuple_data.len()).map_err(|_| FontError::LimitExceeded {
+                what: "gvar tuple data",
+                limit: u16::MAX as usize,
+            })?;
         headers.u16(size);
         headers.u16(0x8000); // embedded peak, no intermediate, no private points
         for value in &tuple.peak {
@@ -951,7 +990,9 @@ mod tests {
     #[test]
     fn gvar_round_trip() {
         let point_counts = [4usize, 6, 8, 0];
-        let mut fixed = Gvar { glyphs: vec![Vec::new(); 4] };
+        let mut fixed = Gvar {
+            glyphs: vec![Vec::new(); 4],
+        };
         for (glyph_index, count) in point_counts.iter().enumerate() {
             if glyph_index == 1 || glyph_index == 2 {
                 fixed.glyphs[glyph_index].push(TupleVariation {

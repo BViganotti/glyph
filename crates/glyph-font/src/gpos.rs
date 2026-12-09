@@ -7,18 +7,19 @@ use crate::binary::{Reader, Writer};
 use crate::error::{FontError, MAX_CLASS_RANGES, MAX_GLYPHS};
 use crate::layout::{
     assemble_layout, build_lookup, build_lookup_list, parse_class_def, parse_coverage,
-    parse_feature_list, parse_lookup_records, parse_script_list, split_layout, write_class_def,
-    write_coverage, Anchor, BaseRecord, ClassDef, Layout, LookupKind, MarkBase, MarkRecord,
-    PairAdjustment, PairEntry, RawLookup, ValueRecord,
+    parse_feature_list, parse_lookup_records, parse_script_list, split_layout,
+    write_class_def, write_coverage, Anchor, BaseRecord, ClassDef, Layout, LookupKind,
+    MarkBase, MarkRecord, PairAdjustment, PairEntry, RawLookup, ValueRecord,
 };
 
 pub fn write_gpos(layout: &Layout, glyph_count: usize) -> Result<Vec<u8>, FontError> {
     layout.validate(glyph_count)?;
     let mut lookups = Vec::with_capacity(layout.lookups.len());
     for lookup in &layout.lookups {
-        let lookup_type = lookup.kind.gpos_type().ok_or(FontError::Malformed(
-            "GSUB lookup in a GPOS table",
-        ))?;
+        let lookup_type = lookup
+            .kind
+            .gpos_type()
+            .ok_or(FontError::Malformed("GSUB lookup in a GPOS table"))?;
         let subtable = write_subtable(&lookup.kind)?;
         lookups.push(build_lookup(
             lookup_type,
@@ -46,7 +47,10 @@ fn write_subtable(kind: &LookupKind) -> Result<Vec<u8>, FontError> {
     }
 }
 
-fn write_single_pos(coverage: &[u16], values: &[ValueRecord]) -> Result<Vec<u8>, FontError> {
+fn write_single_pos(
+    coverage: &[u16],
+    values: &[ValueRecord],
+) -> Result<Vec<u8>, FontError> {
     if coverage.len() != values.len() {
         return Err(FontError::Malformed("GPOS single coverage length mismatch"));
     }
@@ -360,7 +364,9 @@ fn parse_pair(subtable: &[u8]) -> Result<LookupKind, FontError> {
             let mut previous: Option<(u16, u16)> = None;
             for (index, offset) in offsets.into_iter().enumerate() {
                 if offset >= subtable.len() {
-                    return Err(FontError::Malformed("GPOS pair set offset outside subtable"));
+                    return Err(FontError::Malformed(
+                        "GPOS pair set offset outside subtable",
+                    ));
                 }
                 let mut set_reader = Reader::new(&subtable[offset..]);
                 let count = set_reader.u16()? as usize;
@@ -469,19 +475,25 @@ fn parse_mark_base(subtable: &[u8]) -> Result<LookupKind, FontError> {
     let base_coverage = parse_coverage(subtable, base_coverage_offset)?;
 
     if mark_array_offset == 0 || mark_array_offset >= subtable.len() {
-        return Err(FontError::Malformed("GPOS mark array offset outside subtable"));
+        return Err(FontError::Malformed(
+            "GPOS mark array offset outside subtable",
+        ));
     }
     let mut mark_reader = Reader::new(&subtable[mark_array_offset..]);
     let mark_count = mark_reader.u16()? as usize;
     if mark_count != mark_coverage.len() {
-        return Err(FontError::Malformed("GPOS mark count does not match coverage"));
+        return Err(FontError::Malformed(
+            "GPOS mark count does not match coverage",
+        ));
     }
     let mut mark_entries = Vec::with_capacity(mark_count);
     for _ in 0..mark_count {
         let class = mark_reader.u16()? as usize;
         let anchor_offset = mark_reader.u16()? as usize;
         if class >= mark_class_count {
-            return Err(FontError::Malformed("GPOS mark class exceeds markClassCount"));
+            return Err(FontError::Malformed(
+                "GPOS mark class exceeds markClassCount",
+            ));
         }
         if anchor_offset == 0 {
             return Err(FontError::Malformed("GPOS mark has no anchor"));
@@ -499,12 +511,16 @@ fn parse_mark_base(subtable: &[u8]) -> Result<LookupKind, FontError> {
     }
 
     if base_array_offset == 0 || base_array_offset >= subtable.len() {
-        return Err(FontError::Malformed("GPOS base array offset outside subtable"));
+        return Err(FontError::Malformed(
+            "GPOS base array offset outside subtable",
+        ));
     }
     let mut base_reader = Reader::new(&subtable[base_array_offset..]);
     let base_count = base_reader.u16()? as usize;
     if base_count != base_coverage.len() {
-        return Err(FontError::Malformed("GPOS base count does not match coverage"));
+        return Err(FontError::Malformed(
+            "GPOS base count does not match coverage",
+        ));
     }
     let mut bases = Vec::with_capacity(base_count);
     for _ in 0..base_count {
@@ -646,7 +662,6 @@ mod tests {
             ],
         }
     }
-
 
     #[test]
     fn all_value_record_fields_round_trip() {

@@ -130,7 +130,10 @@ fn line_breaking_never_splits_combining_marks() {
 fn height_tracks_line_count() {
     let font = font();
     for count in 1..8 {
-        let text = std::iter::repeat("A").take(count).collect::<Vec<_>>().join("\n");
+        let text = std::iter::repeat("A")
+            .take(count)
+            .collect::<Vec<_>>()
+            .join("\n");
         let options = LayoutOptions {
             max_width: 500.0,
             font_size: 16.0,

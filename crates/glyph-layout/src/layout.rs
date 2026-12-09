@@ -116,7 +116,8 @@ pub fn layout_text(
     let descent = f64::from(font.metrics.descender) * scale;
     let line_gap = f64::from(font.metrics.line_gap) * scale;
     let natural_height = (ascent - descent + line_gap).max(options.font_size * 0.5);
-    let line_height_px = (natural_height * options.line_height).max(options.font_size * 0.5);
+    let line_height_px =
+        (natural_height * options.line_height).max(options.font_size * 0.5);
     let leading = (line_height_px - natural_height).max(0.0);
 
     let mut lines = Vec::with_capacity(breaks.len());
@@ -126,8 +127,10 @@ pub fn layout_text(
     let mut scanned_byte = 0usize;
     let mut scanned_chars = 0usize;
     for (index, line_break) in breaks.iter().enumerate() {
-        let base_cluster = scanned_chars + text[scanned_byte..line_break.start].chars().count();
-        scanned_chars = base_cluster + text[line_break.start..line_break.end].chars().count();
+        let base_cluster =
+            scanned_chars + text[scanned_byte..line_break.start].chars().count();
+        scanned_chars =
+            base_cluster + text[line_break.start..line_break.end].chars().count();
         scanned_byte = line_break.end;
         let line_text = &text[line_break.start..line_break.end];
         let render_text = line_text.trim_end();
@@ -140,7 +143,10 @@ pub fn layout_text(
         let mut positions: Vec<PlacedGlyph> = Vec::with_capacity(run.glyphs.len());
         let space_clusters = space_cluster_set(render_text);
         let mut spacing_extra = 0.0;
-        if options.align == Alignment::Justify && !is_paragraph_end && !space_clusters.is_empty() {
+        if options.align == Alignment::Justify
+            && !is_paragraph_end
+            && !space_clusters.is_empty()
+        {
             spacing_extra =
                 ((options.max_width - line_width) / space_clusters.len() as f64).max(0.0);
         }
@@ -213,7 +219,7 @@ pub fn shaped_width(run: &ShapedRun, font: &Font, font_size: f64) -> f64 {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use glyph_font::{Glyph, Font};
+    use glyph_font::{Font, Glyph};
 
     fn layout_font() -> Font {
         let mut font = Font::new("Layout Test");
@@ -305,7 +311,8 @@ mod tests {
     #[test]
     fn hard_newlines_are_preserved_in_layout() {
         let font = layout_font();
-        let layout = layout_text(&font, "AB\nAB\n", &options(1000.0, 10.0)).expect("layout");
+        let layout =
+            layout_text(&font, "AB\nAB\n", &options(1000.0, 10.0)).expect("layout");
         assert_eq!(layout.lines.len(), 2);
         assert!(layout.lines[0].hard_break);
         assert!(layout.lines[1].hard_break);

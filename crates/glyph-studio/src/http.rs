@@ -42,10 +42,10 @@ impl Request {
         if self.body.len() > MAX_BODY_BYTES {
             return Err(HttpError::BodyTooLarge);
         }
-        let text = std::str::from_utf8(&self.body).map_err(|_| HttpError::MalformedRequest(
-            "request body is not valid UTF-8",
-        ))?;
-        Json::parse(text).map_err(|_| HttpError::MalformedRequest("request body is not valid JSON"))
+        let text = std::str::from_utf8(&self.body)
+            .map_err(|_| HttpError::MalformedRequest("request body is not valid UTF-8"))?;
+        Json::parse(text)
+            .map_err(|_| HttpError::MalformedRequest("request body is not valid JSON"))
     }
 
     #[must_use]
@@ -70,14 +70,18 @@ impl fmt::Display for HttpError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             HttpError::Io(message) => write!(f, "I/O error: {message}"),
-            HttpError::MalformedRequest(message) => write!(f, "malformed request: {message}"),
+            HttpError::MalformedRequest(message) => {
+                write!(f, "malformed request: {message}")
+            }
             HttpError::HeaderTooLarge => write!(f, "request headers are too large"),
             HttpError::BodyTooLarge => write!(f, "request body is too large"),
             HttpError::UnsupportedTransferEncoding => {
                 write!(f, "chunked transfer encoding is not supported")
             }
             HttpError::UnsupportedMethod => write!(f, "only GET and POST are supported"),
-            HttpError::UnsupportedVersion => write!(f, "only HTTP/1.0 and HTTP/1.1 are supported"),
+            HttpError::UnsupportedVersion => {
+                write!(f, "only HTTP/1.0 and HTTP/1.1 are supported")
+            }
         }
     }
 }
@@ -104,7 +108,9 @@ pub fn read_request<R: Read>(reader: &mut R) -> Result<Request, HttpError> {
         }
         let read = reader.read(&mut chunk).map_err(HttpError::from)?;
         if read == 0 {
-            return Err(HttpError::MalformedRequest("connection closed before headers"));
+            return Err(HttpError::MalformedRequest(
+                "connection closed before headers",
+            ));
         }
         buffer.extend_from_slice(&chunk[..read]);
     };
@@ -157,9 +163,9 @@ pub fn read_request<R: Read>(reader: &mut R) -> Result<Request, HttpError> {
             .ok_or(HttpError::MalformedRequest("header has no colon"))?;
         let name = name.trim().to_ascii_lowercase();
         if name.is_empty()
-            || !name
-                .bytes()
-                .all(|byte| byte.is_ascii_alphanumeric() || b"!#$%&'*+-.^_`|~".contains(&byte))
+            || !name.bytes().all(|byte| {
+                byte.is_ascii_alphanumeric() || b"!#$%&'*+-.^_`|~".contains(&byte)
+            })
         {
             return Err(HttpError::MalformedRequest("invalid header name"));
         }
@@ -190,7 +196,9 @@ pub fn read_request<R: Read>(reader: &mut R) -> Result<Request, HttpError> {
         return Err(HttpError::BodyTooLarge);
     }
     if method == Method::Get && content_length != 0 {
-        return Err(HttpError::MalformedRequest("GET requests cannot have a body"));
+        return Err(HttpError::MalformedRequest(
+            "GET requests cannot have a body",
+        ));
     }
     let body_start = header_end + 4;
     let mut body = Vec::with_capacity(content_length);
@@ -202,9 +210,7 @@ pub fn read_request<R: Read>(reader: &mut R) -> Result<Request, HttpError> {
     while body.len() < content_length {
         let remaining = content_length - body.len();
         let limit = remaining.min(chunk.len());
-        let read = reader
-            .read(&mut chunk[..limit])
-            .map_err(HttpError::from)?;
+        let read = reader.read(&mut chunk[..limit]).map_err(HttpError::from)?;
         if read == 0 {
             return Err(HttpError::MalformedRequest("connection closed before body"));
         }
@@ -225,7 +231,9 @@ fn find_double_crlf(buffer: &[u8]) -> Option<usize> {
 
 fn parse_target(target: &str) -> Result<(String, BTreeMap<String, String>), HttpError> {
     if !target.starts_with('/') {
-        return Err(HttpError::MalformedRequest("request target must be an absolute path"));
+        return Err(HttpError::MalformedRequest(
+            "request target must be an absolute path",
+        ));
     }
     let (raw_path, raw_query) = match target.split_once('?') {
         Some((path, query)) => (path, Some(query)),
@@ -279,7 +287,8 @@ fn percent_decode(input: &str, plus_as_space: bool) -> Result<String, HttpError>
             }
         }
     }
-    String::from_utf8(output).map_err(|_| HttpError::MalformedRequest("invalid UTF-8 in URL"))
+    String::from_utf8(output)
+        .map_err(|_| HttpError::MalformedRequest("invalid UTF-8 in URL"))
 }
 
 fn hex_value(byte: u8) -> Option<u8> {
@@ -360,7 +369,9 @@ impl Response {
              frame-ancestors 'none'\r\n",
         );
         for (name, value) in &self.extra_headers {
-            if name.bytes().all(|byte| byte.is_ascii_alphanumeric() || byte == b'-')
+            if name
+                .bytes()
+                .all(|byte| byte.is_ascii_alphanumeric() || byte == b'-')
                 && !value.contains(['\r', '\n'])
             {
                 head.push_str(&format!("{name}: {value}\r\n"));
@@ -384,8 +395,9 @@ mod tests {
 
     #[test]
     fn parses_get_request_with_query() {
-        let req = request("GET /api/state?gid=3&name=a%20b HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n")
-            .expect("request");
+        let req =
+            request("GET /api/state?gid=3&name=a%20b HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n")
+                .expect("request");
         assert_eq!(req.method, Method::Get);
         assert_eq!(req.path, "/api/state");
         assert_eq!(req.query_param("gid"), Some("3"));

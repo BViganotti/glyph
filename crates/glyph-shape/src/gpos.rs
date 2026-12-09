@@ -93,18 +93,12 @@ fn apply_lookup(
                 ) {
                     continue;
                 }
-                let Some(next) = next_positioned(
-                    glyphs,
-                    font,
-                    lookup,
-                    index + 1,
-                ) else {
+                let Some(next) = next_positioned(glyphs, font, lookup, index + 1) else {
                     break;
                 };
                 let key = (glyphs[index].glyph_id, glyphs[next].glyph_id);
-                let found = pairs.binary_search_by(|entry| {
-                    (entry.first, entry.second).cmp(&key)
-                });
+                let found =
+                    pairs.binary_search_by(|entry| (entry.first, entry.second).cmp(&key));
                 if let Ok(position) = found {
                     let value = pairs[position].value;
                     value_adjust(&mut glyphs[index], value.first);
@@ -130,12 +124,7 @@ fn apply_lookup(
                 if coverage_index(coverage, glyphs[index].glyph_id).is_none() {
                     continue;
                 }
-                let Some(next) = next_positioned(
-                    glyphs,
-                    font,
-                    lookup,
-                    index + 1,
-                ) else {
+                let Some(next) = next_positioned(glyphs, font, lookup, index + 1) else {
                     break;
                 };
                 let row = class1.class(glyphs[index].glyph_id) as usize;
@@ -185,7 +174,8 @@ fn apply_mark_base(
         ) {
             continue;
         }
-        let Some(mark_position) = coverage_index(&mark_base.mark_coverage, glyphs[index].glyph_id)
+        let Some(mark_position) =
+            coverage_index(&mark_base.mark_coverage, glyphs[index].glyph_id)
         else {
             continue;
         };
@@ -228,8 +218,9 @@ fn apply_mark_base(
         }
         let base_offset = glyphs[base_index].x_offset;
         let base_offset_y = glyphs[base_index].y_offset;
-        glyphs[index].x_offset =
-            base_offset + i32::from(base_anchor.x) - i32::from(mark.anchor.x) - advance_between;
+        glyphs[index].x_offset = base_offset + i32::from(base_anchor.x)
+            - i32::from(mark.anchor.x)
+            - advance_between;
         glyphs[index].y_offset =
             base_offset_y + i32::from(base_anchor.y) - i32::from(mark.anchor.y);
         glyphs[index].cluster = glyphs[base_index].cluster;
@@ -260,8 +251,8 @@ pub fn apply_pair_adjustment(glyph: &mut PositionedGlyph, adjustment: PairAdjust
 mod tests {
     use super::*;
     use glyph_font::{
-        Anchor, BaseRecord, ClassDef, FeatureRecord, Glyph, LangSys, Layout, MarkBase, MarkRecord,
-        PairEntry, ScriptRecord, GDEF_CLASS_BASE, GDEF_CLASS_MARK,
+        Anchor, BaseRecord, ClassDef, FeatureRecord, Glyph, LangSys, Layout, MarkBase,
+        MarkRecord, PairEntry, ScriptRecord, GDEF_CLASS_BASE, GDEF_CLASS_MARK,
     };
 
     fn shape_font(gpos: Layout) -> Font {
@@ -322,7 +313,10 @@ mod tests {
         let glyphs = apply_gpos(
             &font,
             &buffer(&[1, 2]),
-            &[LookupRun { lookup: 0, alternate: 0 }],
+            &[LookupRun {
+                lookup: 0,
+                alternate: 0,
+            }],
             &[],
         )
         .expect("gpos");
@@ -349,7 +343,10 @@ mod tests {
         let glyphs = apply_gpos(
             &font,
             &buffer(&[1, 2, 1]),
-            &[LookupRun { lookup: 0, alternate: 0 }],
+            &[LookupRun {
+                lookup: 0,
+                alternate: 0,
+            }],
             &[],
         )
         .expect("gpos");
@@ -385,13 +382,15 @@ mod tests {
         let glyphs = apply_gpos(
             &font,
             &buffer(&[2, 5]),
-            &[LookupRun { lookup: 0, alternate: 0 }],
+            &[LookupRun {
+                lookup: 0,
+                alternate: 0,
+            }],
             &[],
         )
         .expect("gpos");
         assert_eq!(glyphs[0].x_advance, 430);
     }
-
 
     #[test]
     fn class_pairs_require_coverage() {
@@ -420,13 +419,15 @@ mod tests {
         let glyphs = apply_gpos(
             &font,
             &buffer(&[2, 5]),
-            &[LookupRun { lookup: 0, alternate: 0 }],
+            &[LookupRun {
+                lookup: 0,
+                alternate: 0,
+            }],
             &[],
         )
         .expect("gpos");
         assert_eq!(glyphs[0].x_advance, 500, "coverage excludes glyph 2");
     }
-
 
     #[test]
     fn all_placement_fields_are_applied() {
@@ -445,7 +446,10 @@ mod tests {
         let glyphs = apply_gpos(
             &font,
             &buffer(&[1]),
-            &[LookupRun { lookup: 0, alternate: 0 }],
+            &[LookupRun {
+                lookup: 0,
+                alternate: 0,
+            }],
             &[],
         )
         .expect("gpos");
@@ -479,7 +483,10 @@ mod tests {
         let glyphs = apply_gpos(
             &font,
             &buffer(&[1, 2]),
-            &[LookupRun { lookup: 0, alternate: 0 }],
+            &[LookupRun {
+                lookup: 0,
+                alternate: 0,
+            }],
             &[],
         )
         .expect("gpos");
@@ -508,7 +515,10 @@ mod tests {
         let glyphs = apply_gpos(
             &font,
             &buffer(&[1, 8]),
-            &[LookupRun { lookup: 0, alternate: 0 }],
+            &[LookupRun {
+                lookup: 0,
+                alternate: 0,
+            }],
             &[],
         )
         .expect("gpos");
@@ -547,7 +557,10 @@ mod tests {
         let glyphs = apply_gpos(
             &font,
             &buffer(&[1, 8, 2]),
-            &[LookupRun { lookup: 0, alternate: 0 }],
+            &[LookupRun {
+                lookup: 0,
+                alternate: 0,
+            }],
             &[],
         )
         .expect("gpos");

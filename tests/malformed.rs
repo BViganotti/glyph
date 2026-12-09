@@ -60,7 +60,11 @@ fn mutate_deep(sfnt: &SfntFile, case: usize, rng: &mut Rng) -> Option<Vec<u8>> {
             }
         }
         4 => {
-            let tag = if rng.below(2) == 0 { *b"GSUB" } else { *b"GPOS" };
+            let tag = if rng.below(2) == 0 {
+                *b"GSUB"
+            } else {
+                *b"GPOS"
+            };
             let bytes = copy.tables.get_mut(&tag)?;
             if bytes.len() >= 10 {
                 bytes[8] = 0xff;
@@ -106,7 +110,8 @@ fn one_thousand_malformed_fonts_fail_cleanly() {
                     .collect();
                 let record = candidates[rng.below(candidates.len())];
                 let mut bytes = base.clone();
-                let index = record.offset as usize + 4 + rng.below(record.length as usize - 8);
+                let index =
+                    record.offset as usize + 4 + rng.below(record.length as usize - 8);
                 bytes[index] ^= 0xff;
                 bytes
             }
@@ -115,7 +120,8 @@ fn one_thousand_malformed_fonts_fail_cleanly() {
                 let mut bytes = base.clone();
                 let record = rng.below(sfnt.records.len());
                 let position = 12 + record * 16 + 8;
-                bytes[position..position + 4].copy_from_slice(&0xffff_fff0u32.to_be_bytes());
+                bytes[position..position + 4]
+                    .copy_from_slice(&0xffff_fff0u32.to_be_bytes());
                 bytes
             }
             3 => {
@@ -123,7 +129,8 @@ fn one_thousand_malformed_fonts_fail_cleanly() {
                 let mut bytes = base.clone();
                 let record = rng.below(sfnt.records.len());
                 let position = 12 + record * 16 + 12;
-                bytes[position..position + 4].copy_from_slice(&0xffff_fff0u32.to_be_bytes());
+                bytes[position..position + 4]
+                    .copy_from_slice(&0xffff_fff0u32.to_be_bytes());
                 bytes
             }
             4 => {
@@ -210,7 +217,9 @@ fn explicit_structural_corruption_never_panics() {
         base[..base.len() / 2].to_vec(),
         [0xff; 100].to_vec(),
     ];
-    for tag in [*b"head", *b"maxp", *b"cmap", *b"loca", *b"glyf", *b"fvar", *b"gvar"] {
+    for tag in [
+        *b"head", *b"maxp", *b"cmap", *b"loca", *b"glyf", *b"fvar", *b"gvar",
+    ] {
         let mut copy = sfnt.clone();
         if let Some(bytes) = copy.tables.get_mut(&tag) {
             bytes.truncate(bytes.len().min(4));

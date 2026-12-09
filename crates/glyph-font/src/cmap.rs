@@ -79,9 +79,14 @@ impl Cmap {
         let mappings: Vec<(u16, u16)> = self
             .mappings
             .iter()
-            .map(|(ch, gid)| Ok((u16::try_from(*ch as u32).map_err(|_| {
-                FontError::Unsupported("cmap code point outside the BMP")
-            })?, *gid)))
+            .map(|(ch, gid)| {
+                Ok((
+                    u16::try_from(*ch as u32).map_err(|_| {
+                        FontError::Unsupported("cmap code point outside the BMP")
+                    })?,
+                    *gid,
+                ))
+            })
             .collect::<Result<Vec<_>, FontError>>()?;
         if mappings.iter().any(|(code, _)| *code == 0xffff) {
             return Err(FontError::InvalidValue {
@@ -111,8 +116,8 @@ impl Cmap {
             });
         }
         let seg_count = segments.len() + 1; // sentinel
-        let seg_count_x2 = u16::try_from(seg_count * 2)
-            .map_err(|_| FontError::LimitExceeded {
+        let seg_count_x2 =
+            u16::try_from(seg_count * 2).map_err(|_| FontError::LimitExceeded {
                 what: "cmap segments",
                 limit: 0x7fff,
             })?;
@@ -319,7 +324,8 @@ fn parse_format4(reader: &mut Reader<'_>) -> Result<Cmap, FontError> {
                         "cmap format 4 glyph array offset is outside the subtable",
                     ));
                 }
-                let gid = u16::from_be_bytes([glyph_array[offset], glyph_array[offset + 1]]);
+                let gid =
+                    u16::from_be_bytes([glyph_array[offset], glyph_array[offset + 1]]);
                 if gid == 0 {
                     0
                 } else {
@@ -502,7 +508,6 @@ mod tests {
         assert_eq!(cmap.lookup('a'), Some(5));
         assert_eq!(cmap.lookup('b'), Some(6));
     }
-
 
     #[test]
     fn format_12_bmp_groups_are_supported() {

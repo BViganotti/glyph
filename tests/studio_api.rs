@@ -16,15 +16,22 @@ fn rest_flow_reads_edits_shapes_and_exports() {
     let state = studio::request(&server, "GET", "/api/state", None);
     assert_eq!(state.status, 200);
     let state = state.json();
-    let glyphs = state.get("glyphs").and_then(Json::as_array).expect("glyphs");
+    let glyphs = state
+        .get("glyphs")
+        .and_then(Json::as_array)
+        .expect("glyphs");
     let a = glyphs
         .iter()
         .find(|glyph| glyph.get("name").and_then(Json::as_str) == Some("A"))
         .expect("A glyph");
     let gid = a.get("gid").and_then(Json::as_i64).expect("gid");
-    let original_revision = state.get("revision").and_then(Json::as_i64).expect("revision");
+    let original_revision = state
+        .get("revision")
+        .and_then(Json::as_i64)
+        .expect("revision");
 
-    let glyph_response = studio::request(&server, "GET", &format!("/api/glyph?gid={gid}"), None);
+    let glyph_response =
+        studio::request(&server, "GET", &format!("/api/glyph?gid={gid}"), None);
     assert_eq!(glyph_response.status, 200);
     let mut glyph = object(&glyph_response.json());
     let advance = glyph
@@ -36,10 +43,7 @@ fn rest_flow_reads_edits_shapes_and_exports() {
     let edited = studio::request(&server, "POST", "/api/glyph", Some(&body));
     assert_eq!(edited.status, 200, "{:?}", edited.body);
     assert_eq!(
-        edited
-            .json()
-            .get("advance")
-            .and_then(Json::as_i64),
+        edited.json().get("advance").and_then(Json::as_i64),
         Some(advance + 17)
     );
 
@@ -72,7 +76,10 @@ fn rest_flow_reads_edits_shapes_and_exports() {
     let parsed = Font::parse(&export.body).expect("exported font parses");
     assert_eq!(
         parsed.glyphs.len() as i64,
-        state.get("glyphCount").and_then(Json::as_i64).expect("count")
+        state
+            .get("glyphCount")
+            .and_then(Json::as_i64)
+            .expect("count")
     );
     assert!(export
         .header("content-type")
@@ -92,7 +99,10 @@ fn rest_flow_updates_metrics_axes_and_glyphs() {
     assert_eq!(metrics.status, 200, "{:?}", metrics.body);
     let state = metrics.json();
     assert_eq!(
-        state.get("metrics").and_then(|m| m.get("ascender")).and_then(Json::as_f64),
+        state
+            .get("metrics")
+            .and_then(|m| m.get("ascender"))
+            .and_then(Json::as_f64),
         Some(790.0)
     );
 
@@ -128,12 +138,8 @@ fn rest_flow_updates_metrics_axes_and_glyphs() {
         .get("glyphCount")
         .and_then(Json::as_i64)
         .expect("count");
-    let new_glyph = studio::request(
-        &server,
-        "POST",
-        "/api/glyph/new",
-        Some(r#"{"char":"Ж"}"#),
-    );
+    let new_glyph =
+        studio::request(&server, "POST", "/api/glyph/new", Some(r#"{"char":"Ж"}"#));
     assert_eq!(new_glyph.status, 200, "{:?}", new_glyph.body);
     let after = studio::request(&server, "GET", "/api/state", None)
         .json()

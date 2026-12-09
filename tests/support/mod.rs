@@ -6,10 +6,10 @@
 pub mod studio;
 
 use glyph_font::{
-    Anchor, Axis, BaseRecord, ClassDef, Delta, FeatureRecord, Font, Fvar, Gdef, Glyph, Gvar,
-    Kerning, LangSys, Layout, Ligature, Lookup, LookupKind, MarkBase, MarkRecord, PairAdjustment,
-    PairEntry, ScriptRecord, TupleVariation, ValueRecord, GDEF_CLASS_BASE, GDEF_CLASS_LIGATURE,
-    GDEF_CLASS_MARK, LOOKUP_FLAG_IGNORE_MARKS, PHANTOM_POINTS,
+    Anchor, Axis, BaseRecord, ClassDef, Delta, FeatureRecord, Font, Fvar, Gdef, Glyph,
+    Gvar, Kerning, LangSys, Layout, Ligature, Lookup, LookupKind, MarkBase, MarkRecord,
+    PairAdjustment, PairEntry, ScriptRecord, TupleVariation, ValueRecord, GDEF_CLASS_BASE,
+    GDEF_CLASS_LIGATURE, GDEF_CLASS_MARK, LOOKUP_FLAG_IGNORE_MARKS, PHANTOM_POINTS,
 };
 use glyph_geometry::{Contour, Point};
 
@@ -127,8 +127,8 @@ pub fn fixture_font() -> Font {
 
     let mut gdef = Gdef::default();
     for gid in [
-        GID_NOTDEF, GID_A, GID_B, GID_V, GID_T, GID_O, GID_F, GID_I, GID_L, GID_SPACE, GID_a,
-        GID_a_ALT, GID_g, GID_g_ALT,
+        GID_NOTDEF, GID_A, GID_B, GID_V, GID_T, GID_O, GID_F, GID_I, GID_L, GID_SPACE,
+        GID_a, GID_a_ALT, GID_g, GID_g_ALT,
     ] {
         gdef.glyph_classes.insert(gid, GDEF_CLASS_BASE);
     }
@@ -262,7 +262,8 @@ pub fn fixture_font() -> Font {
                 mark_filtering_set: None,
                 kind: LookupKind::PairClasses {
                     coverage: vec![
-                        GID_A, GID_B, GID_V, GID_T, GID_O, GID_F, GID_I, GID_L, GID_a, GID_g,
+                        GID_A, GID_B, GID_V, GID_T, GID_O, GID_F, GID_I, GID_L, GID_a,
+                        GID_g,
                     ],
                     class1,
                     class2,

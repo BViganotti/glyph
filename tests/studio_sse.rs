@@ -57,12 +57,8 @@ fn sse_hello_and_state_events_arrive_in_order() {
     assert!(read_until(&mut stream, "\n\n", &mut buffer));
     let hello_revision = event_revision(&buffer, "hello").expect("hello revision");
 
-    let response = studio::request(
-        &server,
-        "POST",
-        "/api/metrics",
-        Some(r#"{"ascender":777}"#),
-    );
+    let response =
+        studio::request(&server, "POST", "/api/metrics", Some(r#"{"ascender":777}"#));
     assert_eq!(response.status, 200);
 
     assert!(read_until(&mut stream, "event: state", &mut buffer));

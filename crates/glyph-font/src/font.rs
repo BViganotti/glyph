@@ -8,15 +8,14 @@ use glyph_geometry::Contour;
 use crate::cmap::Cmap;
 use crate::error::{FontError, MAX_AXES, MAX_GLYPHS, MAX_GLYPH_CONTOURS, MAX_GLYPH_POINTS};
 use crate::gdef::{parse_gdef, write_gdef, Gdef};
-use crate::glyf::{
-    parse_glyf, parse_loca, write_glyf, write_loca, GlyphPoints,
-};
+use crate::glyf::{parse_glyf, parse_loca, write_glyf, write_loca, GlyphPoints};
 use crate::gpos::{parse_gpos, write_gpos};
 use crate::gsub::{parse_gsub, write_gsub};
 use crate::kern::Kerning;
 use crate::layout::{Layout, LOOKUP_FLAG_USE_MARK_FILTERING_SET};
 use crate::metrics::{
-    parse_os2, write_os2, FontMetrics, HeadTable, HheaTable, Hmtx, MaxpTable, DEFAULT_CREATED,
+    parse_os2, write_os2, FontMetrics, HeadTable, HheaTable, Hmtx, MaxpTable,
+    DEFAULT_CREATED,
 };
 use crate::name::{
     NameTable, NAME_FAMILY, NAME_FULL, NAME_POSTSCRIPT, NAME_SUBFAMILY, NAME_TYPO_FAMILY,
@@ -24,7 +23,9 @@ use crate::name::{
 };
 use crate::post::PostTable;
 use crate::sfnt::{tag, SfntFile, Tag, FLAVOR_TRUETYPE};
-use crate::var::{parse_fvar, parse_gvar, write_fvar, write_gvar, Fvar, Gvar, PHANTOM_POINTS};
+use crate::var::{
+    parse_fvar, parse_gvar, write_fvar, write_gvar, Fvar, Gvar, PHANTOM_POINTS,
+};
 
 pub const OUTLINE_TOLERANCE: f64 = 0.25;
 
@@ -73,7 +74,9 @@ impl Glyph {
         for contour in &self.contours {
             contour.validate()?;
             if !contour.closed {
-                return Err(FontError::Unsupported("open contours cannot be stored in a font"));
+                return Err(FontError::Unsupported(
+                    "open contours cannot be stored in a font",
+                ));
             }
             points = points
                 .checked_add(contour.point_count())
@@ -147,7 +150,10 @@ impl Font {
         names.set(NAME_VERSION, "Version 1.000");
         names.set(
             NAME_POSTSCRIPT,
-            family.chars().filter(|ch| ch.is_ascii_alphanumeric()).collect::<String>(),
+            family
+                .chars()
+                .filter(|ch| ch.is_ascii_alphanumeric())
+                .collect::<String>(),
         );
         names.set(NAME_TYPO_FAMILY, family);
         names.set(NAME_TYPO_SUBFAMILY, "Regular");
@@ -281,8 +287,10 @@ impl Font {
         for contour in &mut points {
             for point in contour {
                 let delta = deltas[index];
-                point.point.x = (point.point.x + f64::from(delta.x)).clamp(-32_768.0, 32_767.0);
-                point.point.y = (point.point.y + f64::from(delta.y)).clamp(-32_768.0, 32_767.0);
+                point.point.x =
+                    (point.point.x + f64::from(delta.x)).clamp(-32_768.0, 32_767.0);
+                point.point.y =
+                    (point.point.y + f64::from(delta.y)).clamp(-32_768.0, 32_767.0);
                 index += 1;
             }
         }
@@ -356,10 +364,7 @@ fn ensure_default_names(names: &mut NameTable) {
     if names.get(NAME_SUBFAMILY).is_none() {
         names.set(NAME_SUBFAMILY, "Regular");
     }
-    let subfamily = names
-        .get(NAME_SUBFAMILY)
-        .unwrap_or("Regular")
-        .to_string();
+    let subfamily = names.get(NAME_SUBFAMILY).unwrap_or("Regular").to_string();
     if names.get(NAME_UNIQUE).is_none() {
         names.set(NAME_UNIQUE, format!("{family} {subfamily} 1.000"));
     }
@@ -384,12 +389,7 @@ fn ensure_default_names(names: &mut NameTable) {
     }
 }
 
-fn ensure_name_id(
-    names: &mut NameTable,
-    desired: u16,
-    name: &str,
-    start: u16,
-) -> u16 {
+fn ensure_name_id(names: &mut NameTable, desired: u16, name: &str, start: u16) -> u16 {
     if desired != 0 && names.get(desired).is_none() {
         names.set(desired, name);
         return desired;
@@ -478,7 +478,8 @@ pub fn write_font(font: &Font) -> Result<Vec<u8>, FontError> {
     for (index, glyph) in font.glyphs.iter().enumerate() {
         let bounds = glyph.bounds();
         bbox.include_bounds(bounds);
-        max_points = max_points.max(glyph_points[index].iter().map(Vec::len).sum::<usize>());
+        max_points =
+            max_points.max(glyph_points[index].iter().map(Vec::len).sum::<usize>());
         max_contours = max_contours.max(glyph.contours.len());
         advance_max = advance_max.max(glyph.advance);
         if !bounds.is_empty() {
@@ -565,7 +566,10 @@ pub fn write_font(font: &Font) -> Result<Vec<u8>, FontError> {
     tables.insert(tag(b"glyf"), glyf);
     tables.insert(tag(b"name"), names.write()?);
     tables.insert(tag(b"post"), post.write()?);
-    tables.insert(tag(b"OS/2"), write_os2(&font.metrics, first_char, last_char));
+    tables.insert(
+        tag(b"OS/2"),
+        write_os2(&font.metrics, first_char, last_char),
+    );
     if !font.kerning.pairs.is_empty() {
         tables.insert(tag(b"kern"), font.kerning.write()?);
     }
@@ -610,7 +614,9 @@ pub fn parse_font(bytes: &[u8]) -> Result<Font, FontError> {
     let sfnt = SfntFile::parse(bytes)?;
     sfnt.verify_checksums()?;
     if sfnt.flavor != FLAVOR_TRUETYPE {
-        return Err(FontError::Unsupported("only TrueType-flavored fonts are supported"));
+        return Err(FontError::Unsupported(
+            "only TrueType-flavored fonts are supported",
+        ));
     }
     let head_bytes = sfnt.require_table(tag(b"head"))?;
     let hhea_bytes = sfnt.require_table(tag(b"hhea"))?;
@@ -640,7 +646,9 @@ pub fn parse_font(bytes: &[u8]) -> Result<Font, FontError> {
             italic_angle: 0.0,
             underline_position: 0,
             underline_thickness: 0,
-            glyph_names: (0..num_glyphs).map(|index| format!("glyph{index}")).collect(),
+            glyph_names: (0..num_glyphs)
+                .map(|index| format!("glyph{index}"))
+                .collect(),
         },
     };
     if post.glyph_names.len() != num_glyphs {
@@ -747,13 +755,13 @@ pub fn parse_font(bytes: &[u8]) -> Result<Font, FontError> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use glyph_geometry::Point;
-    use crate::sfnt::checksum;
     use crate::layout::{
         Anchor, FeatureRecord, LangSys, Lookup, LookupKind, MarkRecord, ScriptRecord,
         GDEF_CLASS_BASE, GDEF_CLASS_MARK,
     };
+    use crate::sfnt::checksum;
     use crate::var::{Axis, Delta, NamedInstance};
+    use glyph_geometry::Point;
 
     fn rectangle(x0: f64, y0: f64, x1: f64, y1: f64) -> Contour {
         let mut contour = Contour::new(Point::new(x0, y0));
@@ -941,7 +949,6 @@ mod tests {
         assert_eq!(bytes, again);
     }
 
-
     #[test]
     fn axes_without_gvar_are_valid_and_omit_the_table() {
         let mut font = sample_font();
@@ -971,7 +978,9 @@ mod tests {
         font.glyphs[2].name = font.glyphs[1].name.clone();
         assert!(font.validate().is_err());
         let mut font = sample_font();
-        font.fvar.axes.push(Axis::new(*b"wght", 900.0, 400.0, 100.0, "Bad"));
+        font.fvar
+            .axes
+            .push(Axis::new(*b"wght", 900.0, 400.0, 100.0, "Bad"));
         assert!(font.validate().is_err());
         let mut font = sample_font();
         font.gdef.glyph_classes.insert(1, 99);
@@ -1045,8 +1054,10 @@ mod tests {
     fn metric_tables_are_consistent() {
         let bytes = with_layouts(sample_font()).to_bytes().expect("write");
         let sfnt = SfntFile::parse(&bytes).expect("sfnt");
-        let head = HeadTable::parse(sfnt.table(tag(b"head")).expect("head")).expect("head parse");
-        let hhea = HheaTable::parse(sfnt.table(tag(b"hhea")).expect("hhea")).expect("hhea parse");
+        let head =
+            HeadTable::parse(sfnt.table(tag(b"head")).expect("head")).expect("head parse");
+        let hhea =
+            HheaTable::parse(sfnt.table(tag(b"hhea")).expect("hhea")).expect("hhea parse");
         assert_eq!(head.units_per_em, 1000);
         assert_eq!(hhea.number_of_hmetrics as usize, 4);
         assert!(head.x_max >= 580);

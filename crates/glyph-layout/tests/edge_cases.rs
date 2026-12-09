@@ -40,7 +40,10 @@ fn crlf_newlines_are_handled_without_rendering_carriage_returns() {
     assert_eq!(layout.lines.len(), 2);
     assert_eq!(layout.lines[0].text, "A");
     assert_eq!(layout.lines[1].text, "B");
-    assert!(layout.lines[0].glyphs.iter().all(|glyph| glyph.glyph_id != 0));
+    assert!(layout.lines[0]
+        .glyphs
+        .iter()
+        .all(|glyph| glyph.glyph_id != 0));
 }
 
 #[test]

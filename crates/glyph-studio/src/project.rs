@@ -4,9 +4,7 @@
 use std::collections::BTreeSet;
 use std::fmt;
 
-use glyph_font::{
-    Axis, Font, Glyph, Tag, MAX_GLYPHS, MAX_NAME_LENGTH,
-};
+use glyph_font::{Axis, Font, Glyph, Tag, MAX_GLYPHS, MAX_NAME_LENGTH};
 use glyph_geometry::error::{MAX_CONTOUR_POINTS, MAX_OUTLINE_CONTOURS};
 use glyph_geometry::{Contour, Point, Segment};
 use glyph_layout::{layout_text, Alignment, LayoutOptions};
@@ -161,10 +159,7 @@ impl Project {
                     "lsb".into(),
                     Json::number(f64::from(glyph.left_side_bearing)),
                 ),
-                (
-                    "contours".into(),
-                    Json::number(glyph.contours.len() as f64),
-                ),
+                ("contours".into(), Json::number(glyph.contours.len() as f64)),
                 ("points".into(), Json::number(points as f64)),
                 (
                     "mark".into(),
@@ -224,16 +219,28 @@ impl Project {
             ("canUndo".into(), Json::Bool(!self.undo.is_empty())),
             ("canRedo".into(), Json::Bool(!self.redo.is_empty())),
             ("family".into(), Json::string(self.font.names.family())),
-            ("glyphCount".into(), Json::number(self.font.glyphs.len() as f64)),
-            ("unitsPerEm".into(), Json::number(f64::from(metrics.units_per_em))),
+            (
+                "glyphCount".into(),
+                Json::number(self.font.glyphs.len() as f64),
+            ),
+            (
+                "unitsPerEm".into(),
+                Json::number(f64::from(metrics.units_per_em)),
+            ),
             (
                 "metrics".into(),
                 Json::object([
                     ("ascender".into(), Json::number(f64::from(metrics.ascender))),
-                    ("descender".into(), Json::number(f64::from(metrics.descender))),
+                    (
+                        "descender".into(),
+                        Json::number(f64::from(metrics.descender)),
+                    ),
                     ("lineGap".into(), Json::number(f64::from(metrics.line_gap))),
                     ("xHeight".into(), Json::number(f64::from(metrics.x_height))),
-                    ("capHeight".into(), Json::number(f64::from(metrics.cap_height))),
+                    (
+                        "capHeight".into(),
+                        Json::number(f64::from(metrics.cap_height)),
+                    ),
                     (
                         "underlinePosition".into(),
                         Json::number(f64::from(metrics.underline_position)),
@@ -295,18 +302,19 @@ impl Project {
         let advance = input
             .get("advance")
             .and_then(Json::as_i64)
-            .unwrap_or_else(|| self.font.glyph(gid).map_or(500, |glyph| i64::from(glyph.advance)));
-        if !(0..=65_535).contains(&advance) {
-            return Err(ApiFailure::bad_request("advance is out of range"));
-        }
-        let lsb = input
-            .get("lsb")
-            .and_then(Json::as_i64)
             .unwrap_or_else(|| {
                 self.font
                     .glyph(gid)
-                    .map_or(0, |glyph| i64::from(glyph.left_side_bearing))
+                    .map_or(500, |glyph| i64::from(glyph.advance))
             });
+        if !(0..=65_535).contains(&advance) {
+            return Err(ApiFailure::bad_request("advance is out of range"));
+        }
+        let lsb = input.get("lsb").and_then(Json::as_i64).unwrap_or_else(|| {
+            self.font
+                .glyph(gid)
+                .map_or(0, |glyph| i64::from(glyph.left_side_bearing))
+        });
         if !(-32_768..=32_767).contains(&lsb) {
             return Err(ApiFailure::bad_request("lsb is out of range"));
         }
@@ -318,9 +326,9 @@ impl Project {
         let mut glyph = Glyph::new(old.name.clone(), advance as u16);
         glyph.left_side_bearing = lsb as i16;
         glyph.contours = contours;
-        glyph
-            .validate(gid as usize)
-            .map_err(|error| ApiFailure::bad_request(format!("glyph is invalid: {error}")))?;
+        glyph.validate(gid as usize).map_err(|error| {
+            ApiFailure::bad_request(format!("glyph is invalid: {error}"))
+        })?;
         let before_points = old.point_count().unwrap_or(0);
         let after_points = glyph.point_count().unwrap_or(0);
         self.font.glyphs[gid as usize] = glyph;
@@ -332,9 +340,9 @@ impl Project {
                 tuples.clear();
             }
         }
-        self.font
-            .validate()
-            .map_err(|error| ApiFailure::unprocessable(format!("font is invalid: {error}")))?;
+        self.font.validate().map_err(|error| {
+            ApiFailure::unprocessable(format!("font is invalid: {error}"))
+        })?;
         self.glyph_json(gid)
     }
 
@@ -352,7 +360,9 @@ impl Project {
             .next()
             .ok_or_else(|| ApiFailure::bad_request("char must not be empty"))?;
         if chars.next().is_some() {
-            return Err(ApiFailure::bad_request("char must be exactly one code point"));
+            return Err(ApiFailure::bad_request(
+                "char must be exactly one code point",
+            ));
         }
         if self.font.cmap.lookup(ch).is_some() {
             return Err(ApiFailure::conflict("character is already mapped"));
@@ -360,12 +370,8 @@ impl Project {
         if self.font.glyphs.len() >= MAX_GLYPHS {
             return Err(ApiFailure::conflict("font glyph limit reached"));
         }
-        let requested_name = input
-            .get("name")
-            .and_then(Json::as_str)
-            .map(str::to_string);
-        let mut name = requested_name
-            .unwrap_or_else(|| format!("uni{:04X}", ch as u32));
+        let requested_name = input.get("name").and_then(Json::as_str).map(str::to_string);
+        let mut name = requested_name.unwrap_or_else(|| format!("uni{:04X}", ch as u32));
         if name.is_empty() || name.len() > MAX_NAME_LENGTH || !name.is_ascii() {
             return Err(ApiFailure::bad_request("glyph name is invalid"));
         }
@@ -381,9 +387,9 @@ impl Project {
                 self.font.gvar.glyphs.push(Vec::new());
             }
         }
-        self.font
-            .validate()
-            .map_err(|error| ApiFailure::unprocessable(format!("font is invalid: {error}")))?;
+        self.font.validate().map_err(|error| {
+            ApiFailure::unprocessable(format!("font is invalid: {error}"))
+        })?;
         self.glyph_json(gid)
     }
 
@@ -425,13 +431,13 @@ impl Project {
                 .try_into()
                 .map_err(|_| ApiFailure::bad_request("capHeight is out of range"))?;
         }
-        metrics
-            .validate()
-            .map_err(|error| ApiFailure::bad_request(format!("metrics are invalid: {error}")))?;
+        metrics.validate().map_err(|error| {
+            ApiFailure::bad_request(format!("metrics are invalid: {error}"))
+        })?;
         self.font.metrics = metrics;
-        self.font
-            .validate()
-            .map_err(|error| ApiFailure::unprocessable(format!("font is invalid: {error}")))?;
+        self.font.validate().map_err(|error| {
+            ApiFailure::unprocessable(format!("font is invalid: {error}"))
+        })?;
         Ok(())
     }
 
@@ -474,24 +480,17 @@ impl Project {
             name_id: current.name_id,
             name: name.clone(),
         };
-        axis.validate()
-            .map_err(|error| ApiFailure::bad_request(format!("axis is invalid: {error}")))?;
+        axis.validate().map_err(|error| {
+            ApiFailure::bad_request(format!("axis is invalid: {error}"))
+        })?;
         self.font.fvar.axes[index] = axis;
-        if let Some(axis_name) = self
-            .font
-            .fvar
-            .axes
-            .get(index)
-            .map(|axis| axis.name_id)
-        {
+        if let Some(axis_name) = self.font.fvar.axes.get(index).map(|axis| axis.name_id) {
             self.font.names.set(axis_name, name);
         }
         for instance in &self.font.fvar.instances {
             if instance.coordinates.len() == self.font.fvar.axes.len() {
-                for (value, axis) in instance
-                    .coordinates
-                    .iter()
-                    .zip(self.font.fvar.axes.iter())
+                for (value, axis) in
+                    instance.coordinates.iter().zip(self.font.fvar.axes.iter())
                 {
                     if *value < axis.min || *value > axis.max {
                         return Err(ApiFailure::conflict(
@@ -501,9 +500,9 @@ impl Project {
                 }
             }
         }
-        self.font
-            .validate()
-            .map_err(|error| ApiFailure::unprocessable(format!("font is invalid: {error}")))?;
+        self.font.validate().map_err(|error| {
+            ApiFailure::unprocessable(format!("font is invalid: {error}"))
+        })?;
         Ok(())
     }
 
@@ -535,10 +534,9 @@ impl Project {
                 return Err(ApiFailure::bad_request("too many feature tags"));
             }
             for feature in features {
-                let tag = feature
-                    .as_str()
-                    .and_then(parse_tag)
-                    .ok_or_else(|| ApiFailure::bad_request("feature tags must be four ASCII characters"))?;
+                let tag = feature.as_str().and_then(parse_tag).ok_or_else(|| {
+                    ApiFailure::bad_request("feature tags must be four ASCII characters")
+                })?;
                 shape.features.push(tag);
             }
         }
@@ -547,10 +545,9 @@ impl Project {
                 return Err(ApiFailure::bad_request("too many disabled feature tags"));
             }
             for feature in disabled {
-                let tag = feature
-                    .as_str()
-                    .and_then(parse_tag)
-                    .ok_or_else(|| ApiFailure::bad_request("feature tags must be four ASCII characters"))?;
+                let tag = feature.as_str().and_then(parse_tag).ok_or_else(|| {
+                    ApiFailure::bad_request("feature tags must be four ASCII characters")
+                })?;
                 shape.disabled_features.push(tag);
             }
         }
@@ -559,17 +556,18 @@ impl Project {
                 return Err(ApiFailure::bad_request("too many variations"));
             }
             for (tag, value) in variations {
-                let tag = parse_tag(tag)
-                    .ok_or_else(|| ApiFailure::bad_request("variation tags must be four ASCII characters"))?;
+                let tag = parse_tag(tag).ok_or_else(|| {
+                    ApiFailure::bad_request("variation tags must be four ASCII characters")
+                })?;
                 if self.font.fvar.axis(tag).is_none() {
                     return Err(ApiFailure::bad_request(format!(
                         "unknown axis '{}'",
                         String::from_utf8_lossy(&tag)
                     )));
                 }
-                let value = value
-                    .as_f64()
-                    .ok_or_else(|| ApiFailure::bad_request("variation values must be numbers"))?;
+                let value = value.as_f64().ok_or_else(|| {
+                    ApiFailure::bad_request("variation values must be numbers")
+                })?;
                 if !value.is_finite() {
                     return Err(ApiFailure::bad_request("variation values must be finite"));
                 }
@@ -603,10 +601,12 @@ impl Project {
         }
         let mut outlines = std::collections::BTreeMap::new();
         for gid in unique_gids {
-            let contours = self
-                .font
-                .instance_outline(gid, &variations)
-                .map_err(|error| ApiFailure::unprocessable(format!("outline failed: {error}")))?;
+            let contours =
+                self.font
+                    .instance_outline(gid, &variations)
+                    .map_err(|error| {
+                        ApiFailure::unprocessable(format!("outline failed: {error}"))
+                    })?;
             let advance = self.font.instance_advance(gid, &variations);
             let contour_json: Vec<Json> = contours.iter().map(contour_json).collect();
             outlines.insert(
@@ -659,7 +659,10 @@ impl Project {
                     "ltr"
                 }),
             ),
-            ("glyphCount".into(), Json::number(layout.glyph_count() as f64)),
+            (
+                "glyphCount".into(),
+                Json::number(layout.glyph_count() as f64),
+            ),
             ("contentWidth".into(), number3(layout.content_width)),
             ("height".into(), number3(layout.height)),
             ("lineHeight".into(), number3(layout.line_height_px)),
@@ -774,9 +777,9 @@ fn parse_contours(value: &Json) -> Result<Vec<Contour>, ApiFailure> {
             }
         }
         contour.close();
-        contour
-            .validate()
-            .map_err(|error| ApiFailure::bad_request(format!("contour is invalid: {error}")))?;
+        contour.validate().map_err(|error| {
+            ApiFailure::bad_request(format!("contour is invalid: {error}"))
+        })?;
         contours.push(contour);
     }
     Ok(contours)
@@ -796,7 +799,9 @@ fn parse_point(value: &Json) -> Result<Point, ApiFailure> {
         .as_array()
         .ok_or_else(|| ApiFailure::bad_request("point must be [x, y]"))?;
     if array.len() != 2 {
-        return Err(ApiFailure::bad_request("point must have exactly two coordinates"));
+        return Err(ApiFailure::bad_request(
+            "point must have exactly two coordinates",
+        ));
     }
     let x = array[0]
         .as_f64()
@@ -808,7 +813,9 @@ fn parse_point(value: &Json) -> Result<Point, ApiFailure> {
         return Err(ApiFailure::bad_request("point coordinates must be finite"));
     }
     if x.abs() > 32_767.0 || y.abs() > 32_767.0 {
-        return Err(ApiFailure::bad_request("point coordinates are out of range"));
+        return Err(ApiFailure::bad_request(
+            "point coordinates are out of range",
+        ));
     }
     Ok(Point::new(x, y))
 }
@@ -846,7 +853,10 @@ mod tests {
     fn project_builds_and_serializes_state() {
         let project = Project::new().expect("project");
         let state = project.state_json();
-        assert_eq!(state.get("glyphCount").and_then(Json::as_i64), Some(project.font.glyphs.len() as i64));
+        assert_eq!(
+            state.get("glyphCount").and_then(Json::as_i64),
+            Some(project.font.glyphs.len() as i64)
+        );
         assert!(state.get("glyphs").and_then(Json::as_array).is_some());
         assert!(state.get("axes").and_then(Json::as_array).is_some());
         let bytes = state.to_string().expect("json");
@@ -876,13 +886,19 @@ mod tests {
             .expect("contours")
             .to_vec();
         contours.push(Json::object([
-            ("start".into(), Json::Array(vec![Json::number(10.0), Json::number(10.0)])),
+            (
+                "start".into(),
+                Json::Array(vec![Json::number(10.0), Json::number(10.0)]),
+            ),
             ("closed".into(), Json::Bool(true)),
             (
                 "segments".into(),
                 Json::Array(vec![Json::object([
                     ("type".into(), Json::string("line")),
-                    ("to".into(), Json::Array(vec![Json::number(20.0), Json::number(20.0)])),
+                    (
+                        "to".into(),
+                        Json::Array(vec![Json::number(20.0), Json::number(20.0)]),
+                    ),
                 ])]),
             ),
         ]));
@@ -945,7 +961,6 @@ mod tests {
             .is_empty());
     }
 
-
     #[test]
     fn undo_redo_and_failed_edits_are_transactional() {
         let mut project = Project::new().expect("project");
@@ -973,7 +988,10 @@ mod tests {
     fn history_is_bounded() {
         let mut project = Project::new().expect("project");
         for index in 0..(MAX_HISTORY + 8) {
-            let metrics = Json::object([("ascender".into(), Json::number((700 + (index % 50)) as f64))]);
+            let metrics = Json::object([(
+                "ascender".into(),
+                Json::number((700 + (index % 50)) as f64),
+            )]);
             project.update_metrics(&metrics).expect("metrics");
         }
         assert_eq!(project.undo.len(), MAX_HISTORY);
@@ -984,7 +1002,6 @@ mod tests {
         assert_eq!(undos, MAX_HISTORY);
         assert!(project.undo().is_err());
     }
-
 
     #[test]
     fn failed_axis_edit_rolls_back_every_field() {
@@ -999,7 +1016,10 @@ mod tests {
         assert_eq!(project.font.fvar, before);
         assert_eq!(project.revision, revision);
         let state = project.state_json();
-        assert_eq!(state.get("revision").and_then(Json::as_i64), Some(revision as i64));
+        assert_eq!(
+            state.get("revision").and_then(Json::as_i64),
+            Some(revision as i64)
+        );
     }
 
     #[test]
@@ -1012,13 +1032,19 @@ mod tests {
         object.insert(
             "contours".into(),
             Json::Array(vec![Json::object([
-                ("start".into(), Json::Array(vec![Json::number(1e20), Json::number(0.0)])),
+                (
+                    "start".into(),
+                    Json::Array(vec![Json::number(1e20), Json::number(0.0)]),
+                ),
                 ("closed".into(), Json::Bool(true)),
                 (
                     "segments".into(),
                     Json::Array(vec![Json::object([
                         ("type".into(), Json::string("line")),
-                        ("to".into(), Json::Array(vec![Json::number(2.0), Json::number(0.0)])),
+                        (
+                            "to".into(),
+                            Json::Array(vec![Json::number(2.0), Json::number(0.0)]),
+                        ),
                     ])]),
                 ),
             ])]),
@@ -1031,7 +1057,6 @@ mod tests {
         names_font.glyphs[2].name = names_font.glyphs[1].name.clone();
         assert!(names_font.validate().is_err());
     }
-
 
     #[test]
     fn export_after_a_full_edit_sequence_is_valid() {
@@ -1080,13 +1105,19 @@ mod tests {
             .expect("contours")
             .to_vec();
         contours[0] = Json::object([
-            ("start".into(), Json::Array(vec![Json::number(0.0), Json::number(0.0)])),
+            (
+                "start".into(),
+                Json::Array(vec![Json::number(0.0), Json::number(0.0)]),
+            ),
             ("closed".into(), Json::Bool(false)),
             (
                 "segments".into(),
                 Json::Array(vec![Json::object([
                     ("type".into(), Json::string("line")),
-                    ("to".into(), Json::Array(vec![Json::number(10.0), Json::number(10.0)])),
+                    (
+                        "to".into(),
+                        Json::Array(vec![Json::number(10.0), Json::number(10.0)]),
+                    ),
                 ])]),
             ),
         ]);

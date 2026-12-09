@@ -67,7 +67,10 @@ impl Point {
 
     #[must_use]
     pub fn lerp(self, other: Point, t: f64) -> Point {
-        Point::new(self.x + (other.x - self.x) * t, self.y + (other.y - self.y) * t)
+        Point::new(
+            self.x + (other.x - self.x) * t,
+            self.y + (other.y - self.y) * t,
+        )
     }
 
     #[must_use]
@@ -272,7 +275,10 @@ impl Bounds {
         if self.is_empty() {
             Point::ZERO
         } else {
-            Point::new((self.min_x + self.max_x) * 0.5, (self.min_y + self.max_y) * 0.5)
+            Point::new(
+                (self.min_x + self.max_x) * 0.5,
+                (self.min_y + self.max_y) * 0.5,
+            )
         }
     }
 

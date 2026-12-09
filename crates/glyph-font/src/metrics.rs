@@ -317,7 +317,9 @@ impl Hmtx {
             return Err(FontError::Malformed("invalid glyph count for hmtx"));
         }
         if number_of_hmetrics == 0 || number_of_hmetrics > num_glyphs {
-            return Err(FontError::Malformed("hhea numberOfHMetrics outside glyph range"));
+            return Err(FontError::Malformed(
+                "hhea numberOfHMetrics outside glyph range",
+            ));
         }
         let expected = number_of_hmetrics
             .checked_mul(4)
@@ -371,7 +373,8 @@ impl Hmtx {
         self.validate()?;
         let mut number_of_hmetrics = self.advances.len();
         while number_of_hmetrics > 1
-            && self.advances[number_of_hmetrics - 1] == self.advances[number_of_hmetrics - 2]
+            && self.advances[number_of_hmetrics - 1]
+                == self.advances[number_of_hmetrics - 2]
         {
             number_of_hmetrics -= 1;
         }
@@ -429,7 +432,7 @@ pub fn write_os2(metrics: &FontMetrics, first_char: u16, last_char: u16) -> Vec<
     writer.u16(metrics.weight_class.clamp(1, 1000));
     writer.u16(metrics.width_class.clamp(1, 9));
     writer.u16(0); // fsType: installable embedding
-    // Subscript/superscript metrics scaled from the em.
+                   // Subscript/superscript metrics scaled from the em.
     let upm = i16::try_from(metrics.units_per_em).unwrap_or(1000);
     writer.i16(upm / 2);
     writer.i16(upm / 2);

@@ -5,8 +5,8 @@ use crate::binary::{Reader, Writer};
 use crate::error::FontError;
 use crate::layout::{
     assemble_layout, build_lookup, build_lookup_list, parse_coverage, parse_feature_list,
-    parse_lookup_records, parse_script_list, split_layout, write_coverage, Layout, Ligature,
-    LookupKind, RawLookup,
+    parse_lookup_records, parse_script_list, split_layout, write_coverage, Layout,
+    Ligature, LookupKind, RawLookup,
 };
 
 pub const MAX_LIGATURE_COMPONENTS: usize = 256;
@@ -15,9 +15,10 @@ pub fn write_gsub(layout: &Layout, glyph_count: usize) -> Result<Vec<u8>, FontEr
     layout.validate(glyph_count)?;
     let mut lookups = Vec::with_capacity(layout.lookups.len());
     for lookup in &layout.lookups {
-        let lookup_type = lookup.kind.gsub_type().ok_or(FontError::Malformed(
-            "GPOS lookup in a GSUB table",
-        ))?;
+        let lookup_type = lookup
+            .kind
+            .gsub_type()
+            .ok_or(FontError::Malformed("GPOS lookup in a GSUB table"))?;
         let subtable = write_subtable(&lookup.kind)?;
         lookups.push(build_lookup(
             lookup_type,
@@ -270,9 +271,7 @@ fn parse_ligature(subtable: &[u8]) -> Result<LookupKind, FontError> {
         let mut ligatures = Vec::with_capacity(count);
         for ligature_offset in ligature_offsets {
             if ligature_offset >= subtable.len() - offset {
-                return Err(FontError::Malformed(
-                    "GSUB ligature offset outside set",
-                ));
+                return Err(FontError::Malformed("GSUB ligature offset outside set"));
             }
             let mut ligature_reader = Reader::new(&subtable[offset + ligature_offset..]);
             let glyph = ligature_reader.u16()?;
@@ -303,9 +302,7 @@ fn parse_ligature(subtable: &[u8]) -> Result<LookupKind, FontError> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::layout::{
-        FeatureRecord, LangSys, Lookup, ScriptRecord, GDEF_CLASS_MARK,
-    };
+    use crate::layout::{FeatureRecord, LangSys, Lookup, ScriptRecord, GDEF_CLASS_MARK};
 
     fn sample_gsub() -> Layout {
         Layout {
@@ -431,10 +428,9 @@ mod tests {
         // lookup list from the header.
         let lookup_offset = u16::from_be_bytes([bytes[8], bytes[9]]) as usize;
         let first_lookup_offset =
-            u16::from_be_bytes([bytes[lookup_offset + 2], bytes[lookup_offset + 3]]) as usize;
-        let subtable_offset = lookup_offset
-            + first_lookup_offset
-            + 8;
+            u16::from_be_bytes([bytes[lookup_offset + 2], bytes[lookup_offset + 3]])
+                as usize;
+        let subtable_offset = lookup_offset + first_lookup_offset + 8;
         let coverage_pos = subtable_offset + 2;
         bytes[coverage_pos] = 0xff;
         bytes[coverage_pos + 1] = 0xff;

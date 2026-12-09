@@ -21,7 +21,11 @@ struct Rng(u64);
 
 impl Rng {
     fn new(seed: u64) -> Self {
-        Self(if seed == 0 { 0x9e37_79b9_7f4a_7c15 } else { seed })
+        Self(if seed == 0 {
+            0x9e37_79b9_7f4a_7c15
+        } else {
+            seed
+        })
     }
 
     fn next(&mut self) -> u64 {
@@ -55,7 +59,9 @@ fn main() {
     while index < args.len() {
         match args[index].as_str() {
             "--iterations" => {
-                if let Some(value) = args.get(index + 1).and_then(|value| value.parse().ok()) {
+                if let Some(value) =
+                    args.get(index + 1).and_then(|value| value.parse().ok())
+                {
                     iterations = value;
                     index += 1;
                 }
@@ -67,7 +73,9 @@ fn main() {
                 }
             }
             "--seed" => {
-                if let Some(value) = args.get(index + 1).and_then(|value| value.parse().ok()) {
+                if let Some(value) =
+                    args.get(index + 1).and_then(|value| value.parse().ok())
+                {
                     seed = value;
                     index += 1;
                 }

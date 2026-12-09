@@ -33,7 +33,9 @@ impl PostTable {
         let _min_mem1 = reader.u32()?;
         let _max_mem1 = reader.u32()?;
         if version == POST_FORMAT_3 {
-            let names = (0..num_glyphs).map(|index| format!("glyph{index}")).collect();
+            let names = (0..num_glyphs)
+                .map(|index| format!("glyph{index}"))
+                .collect();
             return Ok(PostTable {
                 italic_angle,
                 underline_position,

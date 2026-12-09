@@ -6,7 +6,8 @@ use glyph_font::{Font, Glyph};
 
 fn mutate(font: &mut Font, iteration: usize) {
     font.names.set(1, format!("Glyph Fixture {iteration}"));
-    font.names.set(4, format!("Glyph Fixture {iteration} Regular"));
+    font.names
+        .set(4, format!("Glyph Fixture {iteration} Regular"));
     font.metrics.ascender = 780 + (iteration % 20) as i16;
     font.metrics.descender = -180 - (iteration % 20) as i16;
     font.metrics.x_height = 490 + (iteration % 20) as i16;
@@ -41,7 +42,10 @@ fn one_hundred_authored_fonts_round_trip() {
         let first = font.to_bytes().expect("write font");
         let parsed = Font::parse(&first).expect("parse font");
         let second = parsed.to_bytes().expect("rewrite font");
-        assert_eq!(first, second, "binary round trip failed at iteration {iteration}");
+        assert_eq!(
+            first, second,
+            "binary round trip failed at iteration {iteration}"
+        );
         assert_eq!(parsed.glyphs.len(), font.glyphs.len());
         assert_eq!(parsed.cmap, font.cmap);
         assert_eq!(parsed.kerning, font.kerning);
@@ -64,10 +68,7 @@ fn variable_metrics_survive_the_round_trip() {
     let parsed = Font::parse(&bytes).expect("parse");
     let a = support::GID_A;
     assert_eq!(parsed.instance_advance(a, &[]), 600);
-    assert_eq!(
-        parsed.instance_advance(a, &[(*b"wght", 900.0)]),
-        650
-    );
+    assert_eq!(parsed.instance_advance(a, &[(*b"wght", 900.0)]), 650);
     let outline = parsed
         .instance_outline(a, &[(*b"wght", 900.0)])
         .expect("outline");

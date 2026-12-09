@@ -26,8 +26,14 @@ fn minimal_static_font_omits_optional_tables() {
     let bytes = font.to_bytes().expect("export");
     let sfnt = SfntFile::parse(&bytes).expect("sfnt");
     sfnt.verify_checksums().expect("checksums");
-    for required in [b"head", b"hhea", b"maxp", b"hmtx", b"cmap", b"loca", b"glyf", b"name", b"post"] {
-        assert!(sfnt.table(tag(required)).is_some(), "missing {:?}", required);
+    for required in [
+        b"head", b"hhea", b"maxp", b"hmtx", b"cmap", b"loca", b"glyf", b"name", b"post",
+    ] {
+        assert!(
+            sfnt.table(tag(required)).is_some(),
+            "missing {:?}",
+            required
+        );
     }
     assert!(sfnt.table(tag(b"OS/2")).is_some());
     for optional in [b"GDEF", b"GSUB", b"GPOS", b"fvar", b"gvar", b"kern"] {
@@ -62,7 +68,10 @@ fn demo_export_contains_expected_optional_tables() {
         );
     }
     let first = SfntFile::parse(&bytes).expect("sfnt");
-    let second = Font::parse(&bytes).expect("parse").to_bytes().expect("rewrite");
+    let second = Font::parse(&bytes)
+        .expect("parse")
+        .to_bytes()
+        .expect("rewrite");
     assert_eq!(bytes, second);
     assert_eq!(first.tables, sfnt.tables);
 }
