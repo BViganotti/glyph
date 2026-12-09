@@ -941,6 +941,47 @@ mod tests {
         assert_eq!(bytes, again);
     }
 
+
+    #[test]
+    fn axes_without_gvar_are_valid_and_omit_the_table() {
+        let mut font = sample_font();
+        let mut axis = Axis::new(*b"wght", 100.0, 400.0, 900.0, "Weight");
+        axis.name_id = 256;
+        font.fvar.axes.push(axis);
+        font.names.set(256, "Weight");
+        font.gvar = Gvar {
+            glyphs: vec![Vec::new(); font.glyphs.len()],
+        };
+        font.validate().expect("static axes valid");
+        let bytes = font.to_bytes().expect("write");
+        let sfnt = SfntFile::parse(&bytes).expect("sfnt");
+        assert!(sfnt.table(tag(b"fvar")).is_some());
+        assert!(sfnt.table(tag(b"gvar")).is_none());
+        let parsed = Font::parse(&bytes).expect("parse");
+        assert_eq!(parsed.fvar, font.fvar);
+        assert!(parsed.gvar.is_empty());
+    }
+
+    #[test]
+    fn invalid_models_are_rejected_before_writing() {
+        let mut font = sample_font();
+        font.cmap.insert('Z', 999);
+        assert!(font.validate().is_err());
+        let mut font = sample_font();
+        font.glyphs[2].name = font.glyphs[1].name.clone();
+        assert!(font.validate().is_err());
+        let mut font = sample_font();
+        font.fvar.axes.push(Axis::new(*b"wght", 900.0, 400.0, 100.0, "Bad"));
+        assert!(font.validate().is_err());
+        let mut font = sample_font();
+        font.gdef.glyph_classes.insert(1, 99);
+        assert!(font.validate().is_err());
+        let mut font = with_layouts(sample_font());
+        font.gpos.lookups[0].flags = crate::layout::LOOKUP_FLAG_USE_MARK_FILTERING_SET;
+        font.gpos.lookups[0].mark_filtering_set = Some(99);
+        assert!(font.validate().is_err());
+    }
+
     #[test]
     fn repeated_writes_are_deterministic() {
         let font = with_layouts(sample_font());
