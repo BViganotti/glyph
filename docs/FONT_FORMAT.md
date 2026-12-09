@@ -104,3 +104,102 @@ GPOS PairPos format 2 instead.
 Every parser loop is bounded by a validated count or by the enclosing table
 length. No parser recursively visits untrusted structures without a fixed
 depth bound.
+
+## Variable axes (`fvar`, `gvar`)
+
+`fvar` version 1.0 is read and written. An axis record stores tag, min/default/
+max in user coordinates, flags and a name ID. Axis names and named-instance
+names are resolved through the `name` table; the writer creates missing name
+records at stable IDs 256+ for axes and 320+ for instances. Limits are 16 axes
+and 1,024 named instances.
+
+Normalization is the OpenType piecewise mapping:
+
+- `value < default` maps into −1..0 using `default - min`;
+- `value > default` maps into 0..1 using `max - default`;
+- zero-width axis ranges map to 0 and never divide by zero.
+
+`gvar` version 1.0 is read and written with long glyph-data offsets. Glyph
+deltas are full point streams: every outline point plus four phantom points.
+The writer uses one embedded-peak tuple per axis end, with no intermediate
+region and no private point numbers. Tuples therefore apply linearly from the
+default instance to each axis end and are added across axes.
+
+The supported reader also accepts shared peak tuples. It rejects:
+
+- intermediate regions (start/end tuples);
+- sparse point numbers, because Glyph does not implement IUP interpolation;
+- shared private point-number arrays;
+- axis counts inconsistent with `fvar`;
+- delimiter counts that do not equal glyph points + 4.
+
+Phantom points follow the standard horizontal metrics convention:
+
+- phantom point 1 x = left side bearing delta;
+- phantom point 2 x = `(lsb + advance)` delta;
+- advance delta = `pp2.x - pp1.x`;
+- lsb delta = `pp1.x`.
+
+This is what `Font::instance_advance` and `Font::instance_lsb` apply. When a
+structural outline edit changes a glyph's point count, the Studio drops that
+glyph's stale `gvar` tuples instead of applying deltas to the wrong points.
+
+## Layout tables (`GDEF`, `GSUB`, `GPOS`)
+
+The layout model is typed; the shaping engine never interprets raw bytes.
+Script, language-system, feature and lookup lists use the standard 16-bit
+offset structures. The writer emits version 1.0 GSUB/GPOS tables with one
+subtable per lookup. The reader rejects extension lookups, contextual/chaining
+lookups, multiple subtables per lookup, and unsupported lookup types with a
+clean error.
+
+### GDEF
+
+- Glyph class definition, formats 1 and 2: base, ligature, mark, component.
+- Mark attachment class definition.
+- Mark glyph sets (GDEF version 1.2), with 32-bit coverage offsets.
+- AttachList and LigCaretList offsets are tolerated but not interpreted.
+
+### GSUB
+
+| Type | Structure | Writer | Reader |
+|---|---|---|---|
+| 1 | single substitution format 1 (delta) / format 2 (array) | format 2 | both |
+| 3 | alternate substitution format 1 | yes | yes |
+| 4 | ligature substitution format 1 | yes | yes |
+
+Alternate values are selected by the feature value associated with the lookup
+plan. Ligature component counts are bounded at 256.
+
+### GPOS
+
+| Type | Structure | Writer | Reader |
+|---|---|---|---|
+| 1 | single positioning format 1/2 | format 2 | both |
+| 2 | pair positioning format 1 | yes | yes |
+| 2 | class pair positioning format 2 | yes | yes |
+| 4 | mark-to-base format 1 | yes | yes |
+
+Value records support x/y placement and x/y advance (`0x000F`). Device tables,
+variation indices, anchor formats 2/3 and mark-to-ligature are unsupported and
+rejected. Pair class matrices are bounded to 65,536 cells. Mark classes are
+bounded by `markClassCount` and anchors must be format 1.
+
+Layout coverage arrays are sorted and unique on write; the reader validates
+ordering. Class definitions default to class zero for unlisted glyphs.
+
+## Round-trip behavior
+
+Authored fonts are checked by writing, parsing and writing again. The binary
+canonical form is stable because:
+
+- tables are sorted by tag and offsets are deterministic;
+- checksums and search parameters are derived, not stored from input;
+- GSUB/GPOS writers use one canonical subtable format;
+- glyph point streams use the canonical implied-point rules;
+- name IDs assigned by the writer are preserved by the parser;
+- no timestamps or process-dependent values are written.
+
+Fonts parsed from arbitrary sources may not reproduce byte-for-byte if they use
+equivalent-but-different table formats; their parsed model is still validated
+against the same invariants. Glyph's own writer output does reproduce exactly.
