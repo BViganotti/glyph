@@ -1,11 +1,19 @@
 # Documentation index
 
+Start with the [README](../README.md) or the [final report](../FINAL_REPORT.md).
+
 | Document | Contents |
 |---|---|
 | [ARCHITECTURE.md](ARCHITECTURE.md) | crate layering, determinism, testing strategy |
-| [CONVENTIONS.md](CONVENTIONS.md) | Rust style, error handling, test conventions |
-| [FONT_FORMAT.md](FONT_FORMAT.md) | supported OpenType tables and binary subset |
-| [SHAPING.md](SHAPING.md) | supported scripts, features, lookup types, clusters |
-| [STUDIO.md](STUDIO.md) | server, security, API and browser workflow |
-| [FUZZING.md](FUZZING.md) | deterministic fuzz campaign and reproduction |
-| [BENCHMARKS.md](BENCHMARKS.md) | benchmark methodology and measured results |
+| [CONVENTIONS.md](CONVENTIONS.md) | Rust style, errors, tests, commit rules |
+| [FONT_FORMAT.md](FONT_FORMAT.md) | supported OpenType tables, variations, layout subset |
+| [SHAPING.md](SHAPING.md) | scripts, features, lookup types, clusters, limits |
+| [STUDIO.md](STUDIO.md) | server security, API routes, editor workflow, Playwright |
+| [SECURITY.md](SECURITY.md) | threat model and hardening details |
+| [TYPEFACE.md](TYPEFACE.md) | how the demo font is constructed and varied |
+| [TESTING.md](TESTING.md) | unit, acceptance, property, fuzz and browser test matrix |
+| [FUZZING.md](FUZZING.md) | deterministic fuzz modes, mutations, reproduction |
+| [BENCHMARKS.md](BENCHMARKS.md) | methodology and measured single-machine results |
+| [COVERAGE.md](COVERAGE.md) | LLVM instrumented coverage and exact commands |
+| [LIMITATIONS.md](../LIMITATIONS.md) | every known gap and sound fallback |
+| [CHANGELOG.md](../CHANGELOG.md) | delivered history by milestone |
